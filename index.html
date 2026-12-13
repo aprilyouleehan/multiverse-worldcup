@@ -96,6 +96,9 @@ document.addEventListener('keydown',e=>{if(view!=='play'||modal.open||e.repeat||
   let d=load(K,null), page=0, filter='all';
   if(!d||d.v!==1||!Array.isArray(d.pool)||!Array.isArray(d.stages)||!d.picks||!Array.isArray(d.events)||!Number.isInteger(d.ep)||d.ep<0||d.ep>4||!d.pool.every(i=>P[i]))d=null;
   const put=()=>store(K,d), selected=()=>d.pool.filter(id=>d.picks[id]===true), cap=()=>d.ep===3?3:d.ep===4?1:Infinity;
+  // EP.01–03 are sequential encounters, not a candidate directory.
+  function completeEpisode(){const keep=selected();d.stages.push({pool:[...d.pool],kept:keep});d.ep++;d.pool=keep;d.pos=0;d.picks={};d.phase='summary';page=0;filter='all';window.scrollTo(0,0);}
+  function restoreSequential(){if(d&&d.ep<3&&d.phase==='review'){d.phase='choose';const next=d.pool.findIndex(id=>d.picks[id]===undefined);d.pos=next>=0?next:Math.max(0,d.pool.length-1);put();}}
   function start(){d={v:1,ep:0,pool:shuffle(all),picks:{},pos:0,stages:[],phase:'intro',events:[],winner:null,created:new Date().toISOString()};page=0;filter='all';put();view='delulu';render();window.scrollTo(0,0);}
   function setPick(id,yes){if(!d.pool.includes(id))return false;if(yes&&d.picks[id]!==true&&selected().length>=cap())return false;const old=d.picks[id];if(old!==yes)d.events.push({ep:d.ep,id,kind:old===undefined?'first':'change',yes});d.picks[id]=yes;return true;}
   const photo=(id,kind='')=>`<div class="dl-photo ${kind}" data-photo="${id}"><div class="placeholder"><b>${name(id)}</b><span>사진 확인 중…</span></div></div>`;
@@ -143,7 +146,7 @@ document.addEventListener('keydown',e=>{if(view!=='play'||modal.open||e.repeat||
     ], scene=scenes[ep];app.innerHTML=`<section class="dl-cinematic-v1 dl-scene dl-scene-${ep}"><div class="dl-epnum">— EP.0${ep+1} —</div><div class="dl-scene-pill">${ep===1?'애프터 데이트':E[ep]} ♡</div><p>${scene[1]}</p><div class="dl-scene-art" aria-hidden="true">${scene[0]}</div><h2><em>${scene[2]}</em><br>${scene[3]}</h2>${btn('begin',ep===4?'선택하러 가기 →':'지금 시작하기 →','primary')}${btn('exit','저장하고 홈으로')}</section>`;return;}
     const top=`${head()}<section class="dl-panel"><div class="dl-brand">EP.0${ep+1} / 05</div><h2>${E[ep]}</h2><p>${Q[ep]}</p><div class="dl-metric"><div><span>선택 ${count}${ep>=3?'/'+cap():''}명</span><span>${ep<3?checked+' / '+d.pool.length+' 확인':d.pool.length+'명 중'}</span></div>${bar(ep<3?pct(checked,d.pool.length):pct(count,cap()))}</div></section>`;
     if(ep<3&&d.phase==='choose'){
-      app.innerHTML=`<section class="dl-swipe-screen dl-swipe-${ep}"><div class="dl-swipe-head"><div><h2>EP.0${ep+1} ${E[ep]} ♡</h2><p>${Q[ep]}</p></div><div class="dl-counter"><b>${d.pos+1} / ${d.pool.length}</b><small>생존 ${count}<br>탈락 ${checked-count}</small></div></div><div class="dl-deck"><div class="dl-polaroid" id="dlSwipeCard">${photo(id,'dl-stage-photo')}<small>No. ${String(id+1).padStart(3,'0')}</small><h2>${name(id)}</h2><hr><p>${esc(P[id].keyword||P[id].cat)}</p></div></div><div class="dl-swipe-instruction"><svg viewBox="0 0 24 28" width="19" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 26V3M5 10l7-7 7 7"/></svg><span>SWIPE UP</span></div><p class="dl-center">마음에 든다면 위로 스와이프 해 주세요!</p><div class="dl-vote-controls">${btn('no','<span>×</span> PASS')}${btn('yes','<span>♡</span> YES','primary')}</div><div class="dl-secondary-actions">${btn('prev','← 이전')}${btn('review','전체 검토')}${btn('exit','나가기')}</div></section>`;
+      app.innerHTML=`<section class="dl-swipe-screen dl-swipe-${ep}"><div class="dl-swipe-head"><div><h2>EP.0${ep+1} ${E[ep]} ♡</h2><p>${Q[ep]}</p></div><div class="dl-counter"><b>${d.pos+1} / ${d.pool.length}</b><small>생존 ${count}<br>탈락 ${checked-count}</small></div></div><div class="dl-deck"><div class="dl-polaroid" id="dlSwipeCard">${photo(id,'dl-stage-photo')}<small>No. ${String(id+1).padStart(3,'0')}</small><h2>${name(id)}</h2><hr><p>${esc(P[id].keyword||P[id].cat)}</p></div></div><div class="dl-swipe-instruction"><svg viewBox="0 0 24 28" width="19" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 26V3M5 10l7-7 7 7"/></svg><span>SWIPE UP</span></div><p class="dl-center">마음에 든다면 위로 스와이프 해 주세요!</p><div class="dl-vote-controls">${btn('no','<span>×</span> PASS')}${btn('yes','<span>♡</span> YES','primary')}</div><div class="dl-secondary-actions">${btn('prev','← 이전')}${btn('exit','나가기')}</div></section>`;
     }else{
       const mode=ep<3?'reviewpick':ep===3?'pick3':'pick1', items=d.pool.filter(i=>filter==='yes'?d.picks[i]===true:filter==='pending'?d.picks[i]===undefined:true), maxPage=Math.max(0,Math.ceil(items.length/18)-1);page=Math.min(page,maxPage);
       app.innerHTML=top+`<section class="dl-panel"><h3>${ep<3?'선택 검토':ep===3?'FINAL THREE':'MY ONE & ONLY'}</h3><p class="dl-muted">${ep<3?'모든 후보를 확인하고 최소 3명을 남겨 주세요. 카드 터치로 YES/PASS를 변경할 수 있어요.':ep===3?'3명을 선택한 뒤 다음으로 진행하세요.':'마지막 선택을 확정하세요.'}</p>${ep<3?`<div class="dl-actions dl-filter">${btn('filter-all','전체'+(filter==='all'?' ✓':''))}${btn('filter-yes','선택'+(filter==='yes'?' ✓':''))}${btn('filter-pending','미확인'+(filter==='pending'?' ✓':''))}</div>`:''}<div class="dl-grid">${items.slice(page*18,page*18+18).map(i=>card(i,mode)).join('')}</div>${items.length>18?`<div class="dl-pager">${btn('pageprev','← 이전')}<span>${page+1} / ${maxPage+1}</span>${btn('pagenext','다음 →')}</div>`:''}<div class="dl-actions">${btn('advance',ep===4?'최애 공개하기':'다음 에피소드 →','primary')}${ep<3?btn('back','한 명씩 보기'):''}${btn('exit','저장하고 홈으로')}</div></section>`;
@@ -151,7 +154,7 @@ document.addEventListener('keydown',e=>{if(view!=='play'||modal.open||e.repeat||
     hydrate();
   }
   const oldRender=render;
-  render=function(){document.body.dataset.screen=view;document.body.dataset.deluluPhase=view==='delulu'?(d?.phase||'opening'):'';if(view==='delulu'){draw();return;}oldRender();if(view==='home'){const home=app.querySelector('.homebuttons');if(home&&!app.querySelector('[data-dl="enter"]')){const b=document.createElement('button');b.dataset.dl='enter';b.className='dl-entry';b.innerHTML='<strong>DELULU IS THE SOLULU →</strong><small>최애 서바이벌 · 5 EPISODES'+(d?' · '+(d.phase==='result'?'결과 보기':'이어하기'):'')+'</small>';const title=app.querySelector('.hero h2');if(title){b.style.cssText='display:block;width:min(100%,460px);margin:18px auto 6px;';title.insertAdjacentElement('afterend',b);}else home.prepend(b);}}};
+  render=function(){if(view==='delulu')restoreSequential();document.body.dataset.screen=view;document.body.dataset.deluluPhase=view==='delulu'?(d?.phase||'opening'):'';if(view==='delulu'){draw();return;}oldRender();if(view==='home'){const home=app.querySelector('.homebuttons');if(home&&!app.querySelector('[data-dl="enter"]')){const b=document.createElement('button');b.dataset.dl='enter';b.className='dl-entry';b.innerHTML='<strong>DELULU IS THE SOLULU →</strong><small>최애 서바이벌 · 5 EPISODES'+(d?' · '+(d.phase==='result'?'결과 보기':'이어하기'):'')+'</small>';const title=app.querySelector('.hero h2');if(title){b.style.cssText='display:block;width:min(100%,460px);margin:18px auto 6px;';title.insertAdjacentElement('afterend',b);}else home.prepend(b);}}};
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-dl]');if(!b)return;const act=b.dataset.dl,id=+b.dataset.person;
     if(act==='enter'){view='delulu';render();window.scrollTo(0,0);return;}
@@ -160,9 +163,16 @@ document.addEventListener('keydown',e=>{if(view!=='play'||modal.open||e.repeat||
     if(!d||view!=='delulu')return;
     if(act==='intro'){d.phase='intro';}
     if(act==='begin'){d.phase=d.ep<3?'choose':'review';}
-    if(act==='yes'||act==='no'){setPick(d.pool[d.pos],act==='yes');if(d.pos<d.pool.length-1)d.pos++;else{d.phase='review';page=0;filter='all';}}
+    if(act==='yes'||act==='no'){
+      if(d.ep>=3||d.phase!=='choose')return;
+      setPick(d.pool[d.pos],act==='yes');
+      const pending=d.pool.findIndex(i=>d.picks[i]===undefined);
+      if(pending<0&&selected().length>=3){completeEpisode();}
+      else if(pending<0){alert('다음 단계로 진행하려면 최소 3명을 남겨야 해요. 이전 후보부터 다시 확인할 수 있어요.');d.pos=Math.max(0,d.pool.findIndex(i=>d.picks[i]===false));}
+      else if(d.pos<d.pool.length-1)d.pos++;else d.pos=pending;
+    }
     if(act==='prev'&&d.pos>0){d.pos--;d.events.push({ep:d.ep,id:d.pool[d.pos],kind:'review'});}
-    if(act==='review'){d.phase='review';page=0;filter='all';d.events.push({ep:d.ep,kind:'review'});}
+    if(act==='review')return;
     if(act==='back'){d.phase='choose';const pending=d.pool.findIndex(i=>d.picks[i]===undefined);if(pending>=0)d.pos=pending;}
     if(act.startsWith('filter-')){filter=act.slice(7);page=0;}
     if(act==='pageprev')page=Math.max(0,page-1);

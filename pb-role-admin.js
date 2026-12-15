@@ -33,8 +33,9 @@
       const qs = await getDocs(collection(db, "rolePhotos"));
       photos = {};
       qs.forEach((d) => { const v = d.data(); if (v?.key && v.url) photos[v.key] = v.url; });
-      try { if (api().loadGallery) await api().loadGallery(); } catch (e) {}
       ready = true; dirty = false;
+      /* 후보 사진 256장은 무거워서 화면을 먼저 띄운 뒤 뒤에서 불러온다 (배우 동그라미 사진용) */
+      if (api().loadGallery) Promise.resolve(api().loadGallery()).then(() => ready && render()).catch(() => {});
       render();
       say(Array.isArray(a) && a.length ? "저장된 명단을 불러왔어요." : "아직 저장된 명단이 없어 기본 명단(30명)을 보여드려요. 고친 뒤 [명단 저장]을 누르면 게임에 반영돼요.");
     } catch (e) { say("불러오기 실패: " + (e.code || e.message) + " · Firestore 규칙에 roleConfig, rolePhotos 허용이 필요해요."); }

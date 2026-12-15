@@ -439,6 +439,7 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     const q = ROLE_Q[qh % ROLE_Q.length];
     const voted = !!(r && r.mine), total = r ? r.a + r.b : 0, pa = total ? Math.round((r.a / total) * 100) : 50, pb = 100 - pa;
     const PH = window.PB_ROLE_PHOTOS || {};
+    if (window.pbRolePhoto) for (const k of [m.name + "|" + A.name, m.name + "|" + B.name, "actor|" + m.name]) if (!(k in PH) && !(m.pid >= 0 && k.startsWith("actor|"))) { PH[k] = undefined; window.pbRolePhoto(k).then((u) => { if (u && view === "pg-role") render(); }); }
     const pic = (c) => PH[m.name + "|" + c.name];
     const actorPic = (cls) => m.pid >= 0 ? photo(m.pid, cls) : PH["actor|" + m.name] ? `<img class="${cls}" src="${PH["actor|" + m.name]}" alt="">` : `<span class="${cls}"></span>`;
     const desc = (c) => (c.trait ? `<b class="pbc-trait">${esc(c.trait)}</b>` : "") + (c.desc ? `<span>${esc(c.desc)}</span>` : "");

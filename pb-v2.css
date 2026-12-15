@@ -800,3 +800,5 @@ html body .pbc-line span{font-size:11.5px;letter-spacing:-.02em}
 html body section.pbc{display:flex;flex-direction:column;min-height:calc(100dvh - 52px)}
 html body .pbc-foot{margin-top:auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 html body .pbc-duo + .pbc-foot,html body .pbc-hint + .pbc-foot{margin-top:auto}
+/* 아이폰 상단 상태바 흐림 피하기: 홈 전체를 살짝 아래로 */
+html body main:has(.pb-home-v1){padding-top:calc(env(safe-area-inset-top, 0px) + 26px)!important}

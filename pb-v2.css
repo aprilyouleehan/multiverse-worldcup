@@ -1,0 +1,802 @@
+/* PLANDER'S BREAK TIME · v2 화면 스타일 (블랙 · 라임 시스템) */
+:root{--lime:#d9f22a;--lime-rgb:217,242,42;--pb-on:#111;--pb-bg:#141416;--pb-panel:#1a1b18;--pb-line:#4d4f45;--ink:#f4f4f0;--mute:#a7a8a0;--line:var(--pb-line);--card:var(--pb-panel);--pb-sans:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--pb-brush:"Nanum Brush Script",cursive;--pb-serif:Pretendard,"Pretendard Variable","Apple SD Gothic Neo",sans-serif}
+body{font-family:var(--pb-sans)}
+.pb-ph{position:relative;overflow:hidden;background:#26282b;display:grid;place-items:center}
+.pb-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.pb-ph .placeholder{font-size:11px;color:#999;text-align:center;padding:4px}
+.pb-ph .placeholder span{display:none}
+
+/* 홈: 컬러 사진 · 하단 계정 링크 정리 (A6) */
+.pb-home-v1 .pb-game .pb-portrait{background-image:none!important}
+.pb-home-v1 .pb-game .pb-portrait img,.pb-home-v1 .pb-game .pb-portrait .placeholder{visibility:visible!important}
+.pb-home-v1 .pb-game .pb-portrait::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#141416 0%,rgba(20,20,22,.55) 30%,rgba(20,20,22,0) 60%);z-index:1}
+.pb-home-v1 .pb-account{display:none}
+.pb-home-v1 .pb-wordmark{font-family:var(--pb-sans)!important;font-weight:900!important;letter-spacing:-.045em!important;font-size:clamp(50px,15.6vw,68px)!important;line-height:.95!important;white-space:nowrap}
+
+/* 공통 호스트 말풍선 */
+.pb-host{display:flex;align-items:flex-end;gap:10px;margin:18px 0 8px;text-align:left}
+.pb-host-img,.dl-host-img{flex:none;width:64px;height:88px;border-radius:12px;background:#333 var(--pb-art-host) center/cover no-repeat;box-shadow:0 0 0 1px #4a4d40}
+.pb-host-bubble{position:relative;flex:1;background:#f2eee2;color:#1d1d1a;border-radius:16px 16px 16px 4px;padding:11px 14px}
+.pb-host-bubble small{display:inline-block;font-weight:800;font-size:10.5px;background:var(--lime);color:var(--pb-on);border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.pb-host-bubble p{margin:0;font-size:13.5px;line-height:1.6;letter-spacing:-.02em}
+.pb-host-bubble b{color:#0f5d2e}
+
+/* 선택 피드백 (B4) */
+.pbplay .candidate{transition:transform .28s cubic-bezier(.2,.9,.3,1.3),opacity .3s,filter .3s,box-shadow .3s}
+.pbplay .candidate.selected{transform:scale(1.04);z-index:2;box-shadow:0 0 0 3px var(--lime),0 0 34px rgba(var(--lime-rgb),.65)!important}
+.pbplay .candidate.notselected{transform:scale(.94);opacity:.28!important;filter:grayscale(1)}
+.pbplay .candidate.selected .name::after{content:" ♡";color:var(--lime)}
+/* 결승전 (B5) */
+.pbplay.pbp-final .pbp-kicker::before{content:"THE FINAL · "}
+.pbplay.pbp-final .candidate{box-shadow:0 0 22px rgba(var(--lime-rgb),.45)}
+.pbplay.pbp-final .pbp-match .vs{animation:pbPulse 1.6s ease-in-out infinite}
+@keyframes pbPulse{50%{box-shadow:0 0 0 4px var(--pb-bg),0 0 26px 6px rgba(var(--lime-rgb),.7)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 라운드 종료 / 결승 진출 (A2, B5) */
+.pbx{text-align:center;padding:8px 6px 24px;color:var(--ink);background:radial-gradient(ellipse at 50% 0%,rgba(var(--lime-rgb),.12),transparent 60%)}
+.pbx-kicker{color:var(--lime);font-size:11.5px;letter-spacing:.2em;margin-top:6px}
+.pbx-check{width:54px;height:54px;margin:16px auto 2px;border:2px solid var(--lime);border-radius:50%;display:grid;place-items:center;color:var(--lime);font-size:28px;font-weight:900}
+.pbx-brush,.dl-brush{font-family:var(--pb-brush)!important;font-weight:400!important;font-size:58px!important;line-height:1.05!important;letter-spacing:0!important;color:#fff;margin:6px 0 4px!important}
+.pbx-script,.dl-script{font-family:var(--pb-brush);color:var(--lime);font-size:34px;line-height:1;transform:rotate(-4deg);margin-top:6px}
+.pbx-lead{color:#ddd;font-size:15px;margin:2px 0 14px}
+.pbx-lead b{color:var(--lime)}
+.pbx-steps{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0 10px;font-size:11px}
+.pbx-steps span{padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:#888}
+.pbx-steps span.past{color:#555;text-decoration:line-through;border-color:#2c2d28}
+.pbx-steps span.on{background:var(--lime);color:var(--pb-on);font-weight:800;border-color:var(--lime)}
+.pbx-faces{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:12px 0}
+.pbx-faces:has(.pbx-face:nth-child(-n+4):last-child){grid-template-columns:repeat(4,1fr)}
+.pbx-face{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--lime)}
+.pbx-go{display:block;width:100%;margin:16px 0 8px;border:0;border-radius:999px;padding:16px;background:var(--lime);color:var(--pb-on);font:900 17px var(--pb-sans);box-shadow:0 8px 24px rgba(var(--lime-rgb),.25)}
+.pbx-links{display:flex;justify-content:center;gap:18px}
+.pbx-links button{background:none;border:0;color:#999;font-size:12.5px;padding:8px}
+.pbx-duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:8px 0 4px}
+.pbx-duo-card{aspect-ratio:3/4;border:2.5px solid var(--lime);border-radius:16px;box-shadow:0 0 24px rgba(var(--lime-rgb),.35)}
+.pbx-vs{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--pb-on);display:grid;place-items:center;font-style:italic;font-weight:900}
+.pbx-duo-names{display:grid;grid-template-columns:1fr 50px 1fr;font-size:19px}
+.pbx-duo-names b:last-child{grid-column:3}
+
+/* 우승 결과 LOCKED_04 (B1, A1, A5, A7) */
+.pbr{padding:4px 2px 26px;color:var(--ink);background:radial-gradient(ellipse at 50% 18%,rgba(var(--lime-rgb),.12),transparent 55%)}
+.pbr-kicker{text-align:center;color:var(--lime);font-size:12px;letter-spacing:.2em}
+.pbr-title{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px 0 0;color:var(--lime);font-size:clamp(28px,8.6vw,38px);font-weight:900;letter-spacing:-.03em}
+.pb-laurel{width:22px;height:36px;color:var(--lime);flex:none}
+.pb-laurel.pb-flip{transform:scaleX(-1)}
+.pbr-sub{text-align:center;color:#eee;font-size:13.5px;margin:2px 0 12px}
+.pbr-hero{display:grid;grid-template-columns:1.05fr 1fr;gap:10px;align-items:center}
+.pbr-photo-wrap{position:relative;padding:10px 4px 4px}
+.pbr-crown{position:absolute;left:-4px;top:-8px;width:54px;height:54px;z-index:3;fill:none;stroke:var(--lime);stroke-width:1.6;transform:rotate(-20deg)}
+.pbr-photo{aspect-ratio:3/3.6;border-radius:18px;border:3px solid var(--lime);transform:rotate(-4deg);box-shadow:0 0 30px rgba(var(--lime-rgb),.55)}
+.pbr-win{text-align:center}
+.pbr-stars{color:var(--lime);font-size:11px;letter-spacing:.3em}
+.pbr-ribbon{display:inline-block;background:var(--lime);color:var(--pb-on);font-weight:900;font-size:13px;padding:5px 14px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);margin:2px 0}
+.pbr-name{display:flex;justify-content:center;align-items:center;gap:2px}
+.pbr-name b{font-size:clamp(26px,8vw,34px);font-weight:900;letter-spacing:-.04em}
+.pbr-name .pb-laurel{width:14px;height:24px}
+.pbr-win p{margin:0;color:#ddd;font-size:11.5px}
+.pbr-first{color:var(--lime);font-weight:900;font-size:30px;line-height:1.2}
+.pbr-first span{vertical-align:-3px}
+.pbr-win blockquote{margin:6px 0 0;border:1px solid var(--pb-line);border-radius:12px;padding:8px 6px;font-size:11px;line-height:1.55;color:#eee;position:relative}
+.pbr-win blockquote::before,.pbr-win blockquote::after{position:absolute;color:var(--lime);font:900 22px Pretendard,"Pretendard Variable","Apple SD Gothic Neo",sans-serif}
+.pbr-win blockquote::before{content:"“";left:5px;top:-2px}
+.pbr-win blockquote::after{content:"”";right:6px;bottom:-12px}
+.pbr-type{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 8px;margin:14px 0 10px;padding:10px 12px;border:1px solid var(--pb-line);border-radius:14px;color:var(--lime)}
+.pbr-type-label{color:#fff;font-weight:800;font-size:13px}
+.pbr-type b{justify-self:start;background:var(--lime);color:var(--pb-on);border-radius:999px;padding:4px 12px;font-size:13px}
+.pbr-type i{display:none}
+.pbr-type p{grid-column:1/-1;margin:0;color:#ddd;font-size:12px;line-height:1.5}
+.pbr-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:8px}
+.pbr-box{border:1.5px solid var(--lime);border-radius:14px;padding:10px;background:var(--pb-panel);box-shadow:inset 0 0 18px rgba(var(--lime-rgb),.06)}
+.pbr-box h3{display:flex;align-items:center;gap:5px;margin:0 0 6px;font-size:13px;font-weight:800;color:#fff}
+.pbr-box h3 svg{color:var(--lime)}
+.pbr-axis{margin:5px 0}
+.pbr-axis>div{display:flex;justify-content:space-between;font-size:10.5px;color:#ddd;white-space:nowrap}
+.pbr-axis b{color:var(--lime)}
+.pbr-axis i{display:block;height:6px;border-radius:9px;background:var(--pb-line);margin-top:3px;overflow:hidden}
+.pbr-axis u{display:block;height:100%;background:var(--lime);border-radius:9px}
+.pbr-side{display:grid;gap:8px;align-content:start}
+.pbr-nums{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pbr-nums div{border:1px solid #555;border-radius:10px;padding:6px 2px;text-align:center}
+.pbr-nums small{display:block;font-size:10px;color:#ccc}
+.pbr-nums b{font-size:22px;color:var(--lime);font-weight:900}
+.pbr-top-row{display:grid;grid-template-columns:18px 22px 1fr auto;align-items:center;gap:6px;padding:3px 6px;border-radius:999px;font-size:12px;margin:3px 0;background:var(--pb-panel)}
+.pbr-top-row span{font-weight:900;text-align:center}
+.pbr-top-row.me{background:var(--lime);color:var(--pb-on)}
+.pbr-top-ph{width:22px;height:22px;border-radius:50%}
+.pbr-empty{font-size:11.5px;color:var(--mute);margin:6px 0}
+.pbr-mvbox{margin-top:10px}
+.pbr-mvbox h3{font-size:15px}
+.pbr-mvs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pbr-mv{border:1px solid var(--pb-line);border-radius:12px;padding:6px;text-align:left;background:var(--pb-panel);color:#fff;font:inherit;min-width:0}
+.pbr-mv-here{border:2px solid var(--lime)}
+.pbr-mv-head{display:flex;align-items:center;gap:3px;font-size:9.5px;white-space:nowrap}
+.pbr-mv-head span{overflow:hidden;text-overflow:ellipsis}
+.pbr-mv-head em{margin-left:auto;font-style:normal;font-size:8.5px;background:#555;border-radius:999px;padding:1px 5px}
+.pbr-mv-head em.pbr-done{background:var(--lime);color:var(--pb-on);font-weight:800}
+.pbr-mv-body{display:flex;align-items:center;gap:4px;margin-top:6px;min-height:52px}
+.pbr-mv-body b{flex:1;font-size:14px;font-weight:900;line-height:1.2}
+.pbr-mv-ph{width:42px;height:52px;border-radius:8px}
+.pbr-q{flex:none;width:30px;height:30px;border:1.5px dashed #888;border-radius:50%;display:grid;place-items:center;color:#bbb;font-weight:800}
+.pbr-mv-body small{font-size:9px;color:#ccc;line-height:1.35}
+.pbr-play{color:var(--lime);flex:none}
+.pbr-mvlink{display:block;margin:8px 0 0 auto;background:none;border:0;color:var(--lime);font-size:12px}
+.pbr-actions{display:grid;grid-template-columns:.85fr 1fr 1.25fr;gap:6px;margin-top:14px}
+.pbr-actions button{display:flex;align-items:center;justify-content:center;gap:5px;border:1.5px solid #ddd;background:none;color:#fff;border-radius:999px;padding:12px 4px;font:800 12.5px var(--pb-sans);white-space:nowrap}
+.pbr-actions button.primary{background:var(--lime);color:var(--pb-on);border-color:var(--lime)}
+.pbr-more{margin-top:12px;text-align:center}
+.pbr-more summary{list-style:none;color:#999;font-size:12.5px;cursor:pointer;padding:6px}
+.pbr-more summary::-webkit-details-marker{display:none}
+.pbr-more summary::after{content:" ▾"}
+.pbr-more[open] summary::after{content:" ▴"}
+.pbr-more-in{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.pbr-more-in button{border:1px solid var(--line);background:var(--pb-panel);color:#ddd;border-radius:10px;padding:10px 4px;font-size:12.5px}
+
+/* 페이지 공통: 랭킹 · 나의 기록 · 멀티버스 (B2) */
+.pbg{padding:10px 4px 28px;color:var(--ink)}
+.pbg-head{text-align:center;margin:8px 0 16px}
+.pbg-head h1{font-family:var(--pb-serif);font-weight:700;font-size:30px;margin:0;letter-spacing:-.02em}
+.pbg-head p{color:#ccc;font-size:13px;margin:6px 0 0}
+.pbg-tabs,.pbg-seg{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.pbg-tabs button{border:1px solid #555;background:none;color:#ddd;border-radius:999px;padding:7px 18px;font-size:13px}
+.pbg-tabs button.on{background:var(--lime);border-color:var(--lime);color:var(--pb-on);font-weight:800}
+.pbg-seg button{background:none;border:0;color:#888;font-size:12px;padding:4px 8px}
+.pbg-seg button.on{color:var(--lime);font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.pbg-search{width:100%;margin:4px 0 10px;padding:11px 14px;border-radius:12px;border:1px solid #555;background:var(--pb-panel);color:#fff;font-size:16px}
+.pbg-rank{border:1px solid var(--pb-line);border-radius:16px;padding:6px 10px;background:var(--pb-panel)}
+.pbg-row{display:grid;grid-template-columns:48px 34px 1fr auto;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #26271f}
+.pbg-row:last-child{border:0}
+.pbg-n{display:flex;align-items:center;gap:2px;color:#fff}
+.pbg-n b{font-size:15px;font-weight:900}
+.pbg-n small{font-size:10px;font-weight:500;margin-left:1px}
+.pbg-row.top .pbg-n svg{color:#e3c25a}
+.pbg-row.top2 .pbg-n svg{color:#c9ccd2}
+.pbg-row.top3 .pbg-n svg{color:#c98a54}
+.pbg-row.top{background:linear-gradient(90deg,rgba(var(--lime-rgb),.08),transparent);border-radius:10px}
+.pbg-row.me{outline:1.5px solid var(--lime);border-radius:10px}
+.pbg-ph{width:34px;height:34px;border-radius:50%}
+.pbg-nm{font-size:15px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbg-nm em{font-style:normal;font-size:9.5px;background:var(--lime);color:var(--pb-on);border-radius:999px;padding:1px 6px;margin-left:5px;vertical-align:2px}
+.pbg-v{font-size:13px;color:#ddd;font-variant-numeric:tabular-nums}
+.pbg-empty{text-align:center;color:var(--mute);font-size:13px;padding:22px 0}
+.pbg-more,.pbg-primary{display:block;margin:16px auto 0;border:1.5px solid #ddd;background:none;color:#fff;border-radius:999px;padding:12px 26px;font:700 14px var(--pb-sans)}
+.pbg-primary{background:var(--lime);border-color:var(--lime);color:var(--pb-on);font-weight:900;display:flex;align-items:center;gap:6px}
+.pbg-primary:disabled{opacity:.4}
+.pbg-pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:#ccc}
+.pbg-pager button{background:none;border:1px solid #555;color:#ddd;border-radius:999px;padding:7px 14px}
+.pbg-note{text-align:center;color:#777;font-size:11px;margin-top:14px}
+.pbg-cards{display:grid;gap:10px}
+.pbg-card{display:grid;grid-template-columns:42px 1fr 64px;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--pb-line);border-radius:16px;padding:12px;background:var(--pb-panel);color:#fff;font:inherit;min-height:96px}
+.pbg-card-empty{grid-template-columns:42px 1fr;border-style:dashed;min-height:72px}
+.pbg-ic{color:var(--lime)}
+.pbg-card b{display:block;font-size:15.5px;font-weight:800}
+.pbg-card em{display:block;font-style:normal;font-size:13.5px;margin-top:3px}
+.pbg-card small{display:block;font-size:11px;color:#aaa;margin-top:3px;line-height:1.45}
+.pbg-card-ph{width:64px;height:80px;border-radius:10px;border:1px solid #555}
+.pbg-circles{display:flex;justify-content:center;gap:22px;margin:24px 0 6px}
+.pbg-circles button{width:92px;height:92px;border-radius:50%;border:1.5px solid #ddd;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10.5px;padding:0}
+.pbg-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--lime);font-size:12.5px}
+.pbm-list{display:grid;gap:8px}
+.pbm-row{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:12px;border:1.5px solid var(--pb-line);border-radius:16px;padding:10px 14px 10px 10px;background:var(--pb-panel);color:#fff;text-align:left;font:inherit}
+.pbm-row.dl{border:2px solid var(--lime);box-shadow:0 0 18px rgba(var(--lime-rgb),.25)}
+.pbm-row.empty{grid-template-columns:58px 1fr;border-style:dashed}
+.pbm-ph{width:58px;height:58px;border-radius:12px}
+.pbm-q{width:58px;height:58px;border-radius:12px;border:1.5px dashed #777;display:grid;place-items:center;color:#aaa;font-size:22px}
+.pbm-row small{display:block;font-size:11.5px;color:#bbb}
+.pbm-row b{display:block;font-size:20px;font-weight:900;margin-top:2px}
+.pbm-row.empty b{font-size:13px;font-weight:600;color:var(--lime)}
+.pbm-ic{color:var(--lime)}
+.pbm-plus{text-align:center;color:#ddd;font-size:22px;line-height:1}
+
+/* 환영 · 닉네임 (B3) */
+dialog.pb-welcome-modal{background:#111;border:1.5px solid var(--lime);border-radius:24px;padding:0;max-width:360px;width:calc(100% - 32px);color:#fff;box-shadow:0 0 50px rgba(var(--lime-rgb),.25)}
+dialog.pb-welcome-modal::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+.pb-welcome{position:relative;padding:26px 22px 20px;text-align:center}
+.pb-welcome-x{position:absolute;right:10px;top:8px;background:none;border:0;color:#999;font-size:24px;width:40px;height:40px}
+.pb-welcome-host{width:84px;height:116px;margin:0 auto;border-radius:16px;background:#333 var(--pb-art-host) center/cover no-repeat;box-shadow:0 0 0 2px var(--lime)}
+.pb-welcome-bubble{background:#f2eee2;color:#1d1d1a;border-radius:16px;padding:11px 14px;margin:12px 0 14px;font-size:14px;line-height:1.6;position:relative}
+.pb-welcome-bubble::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#f2eee2}
+.pb-welcome-kicker{color:var(--lime);font-size:11px;letter-spacing:.3em}
+.pb-welcome-title{font-weight:900;font-size:40px;letter-spacing:-.04em;color:var(--lime);line-height:1;margin:4px 0 14px}
+.pb-welcome input{width:100%;box-sizing:border-box;background:var(--pb-panel);border:1.5px solid #555;border-radius:14px;color:#fff;padding:14px;font-size:17px;text-align:center}
+.pb-welcome input:focus{outline:none;border-color:var(--lime)}
+.pb-welcome-go{width:100%;margin-top:10px;border:0;border-radius:999px;background:var(--lime);color:var(--pb-on);padding:15px;font:900 16px var(--pb-sans)}
+.pb-welcome-go:disabled{opacity:.5}
+#nickMsg{color:#ff8f8f;font-size:12px;margin:8px 0 0;min-height:1em}
+.pb-welcome-note{color:#777;font-size:10.5px;line-height:1.55;margin:4px 0 0}
+
+/* 확인창 */
+dialog.pb-ask{background:var(--pb-panel);border:1px solid var(--pb-line);border-radius:20px;color:#fff;padding:20px;max-width:320px;width:calc(100% - 48px)}
+dialog.pb-ask::backdrop{background:rgba(0,0,0,.65)}
+dialog.pb-ask p{margin:0 0 16px;font-size:15px;line-height:1.6;text-align:center;white-space:pre-line}
+dialog.pb-ask div{display:flex;gap:8px}
+dialog.pb-ask button{flex:1;border:1px solid #555;background:none;color:#ddd;border-radius:999px;padding:12px;font:700 14px var(--pb-sans)}
+dialog.pb-ask button.primary{background:var(--lime);border-color:var(--lime);color:var(--pb-on);font-weight:900}
+
+/* 결과 카드 */
+.pb-card-img{display:block;width:100%;border-radius:14px;margin:6px 0}
+.pb-card-tip{text-align:center;color:#ccc;font-size:12.5px}
+.pb-card-dl{display:block;text-align:center;color:var(--lime);font-size:12.5px;margin-top:4px}
+
+/* DELULU: 선택 완료 · 최종 3인 · 최종 선택 공개 */
+.dl-epline{font-family:var(--pb-brush);font-size:26px;color:#fff;margin-top:2px}
+.dl-summary .dl-done{width:50px;height:50px;border:2px solid var(--lime);border-radius:50%;display:grid;place-items:center;color:var(--lime);font-size:26px;margin:14px auto 0}
+.dl-crown{color:#e3c25a;font-size:40px;line-height:1;margin-top:10px}
+.dl-summary .dl-host-box{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:end;background:none!important;border:0!important;padding:0!important;margin-top:16px!important}
+.dl-summary .dl-host-box .dl-host-img{grid-row:span 2}
+.dl-summary .dl-host-box small{justify-self:start;background:var(--lime);color:var(--pb-on)!important;border-radius:999px;padding:2px 9px;font-size:10.5px}
+.dl-summary .dl-host-box p{background:#f2eee2;color:#1d1d1a;border-radius:16px 16px 16px 4px;padding:11px 14px;margin:0!important;font-size:13.5px}
+.dl-summary-final .dl-summary-grid{display:none!important}
+.dl-polaroids{display:flex;justify-content:center;margin:20px 0 6px}
+.dl-pola{width:32%;background:#f4f1e8;color:#222;padding:6px 6px 8px;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.5);text-align:center}
+.dl-pola:nth-child(1){transform:rotate(-8deg) translateY(8px);margin-right:-6px}
+.dl-pola:nth-child(2){transform:translateY(-6px);z-index:2}
+.dl-pola:nth-child(3){transform:rotate(8deg) translateY(8px);margin-left:-6px}
+.dl-pola .dl-photo{border-radius:6px;aspect-ratio:3/3.6}
+.dl-pola .dl-photo img{object-fit:cover!important}
+.dl-pola small{display:block;color:#777;font-size:9.5px;margin-top:4px}
+.dl-pola b{font-size:15px}
+.dl-seats b{color:var(--lime)}
+.dl-final-pick,.dl-reveal-v2{text-align:center;padding:10px 6px 26px}
+.dl-final-pick p,.dl-reveal-v2 p{color:#ddd;line-height:1.7}
+.dl-fan{display:flex;justify-content:center;margin:18px 0 8px}
+.dl-fan-card{width:33%;background:#f4f1e8;color:#222;border:0;padding:6px 6px 8px;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.5);transition:transform .25s,box-shadow .25s;font:inherit}
+.dl-fan-0{transform:rotate(-8deg) translateY(10px);margin-right:-8px}
+.dl-fan-1{transform:translateY(-4px);z-index:2}
+.dl-fan-2{transform:rotate(8deg) translateY(10px);margin-left:-8px}
+.dl-fan-card.dl-on{transform:translateY(-18px) scale(1.08);z-index:3;box-shadow:0 0 0 3px var(--lime),0 0 30px rgba(var(--lime-rgb),.6)}
+.dl-fan-card .dl-photo{border-radius:6px;aspect-ratio:3/3.7}
+.dl-fan-card .dl-photo img{object-fit:cover!important}
+.dl-fan-card small{display:block;color:#777;font-size:9.5px;margin-top:4px}
+.dl-fan-card b{font-size:15px}
+.dl-fan-hint{font-size:13px;color:var(--lime)!important}
+.dl-disabled{opacity:.45;pointer-events:none}
+.dl-reveal-lead{font-size:18px;font-weight:800;color:#fff!important}
+.dl-reveal-card{width:72%;margin:14px auto 0;background:#f4f1e8;color:#222;padding:10px 10px 14px;border-radius:14px;transform:rotate(-3deg);box-shadow:0 0 0 2px #e9e3d0,0 18px 40px rgba(0,0,0,.6)}
+.dl-reveal-card .dl-photo{aspect-ratio:3/3.4;border-radius:8px}
+.dl-reveal-card .dl-photo img{object-fit:cover!important}
+.dl-reveal-card small{display:block;text-align:left;color:#777;font-size:11px;margin-top:6px}
+.dl-reveal-card h2{margin:2px 0 0;font-size:28px;color:#222}
+.dl-congrats{font-family:var(--pb-brush);color:var(--lime);font-size:52px;transform:rotate(-5deg);margin:16px 0 4px}
+.dl-pair2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.dl-fan-card.dl-on{background:#f4f1e8!important;border:0!important}
+.dl-pola b,.dl-fan-card b{display:block;line-height:1.2;word-break:keep-all}
+
+/* 테마별 색: 연애 = 다크 코코아 + 파우더 블루 / 결혼 = 다크 코코아 + 다이키리 그린 */
+body[data-pb-theme=dating]{--lime:#bdd7de;--lime-rgb:189,215,222;--pb-on:#3e2516;--pb-bg:#45291a;--pb-panel:#583722;--pb-line:#8a6a52;--ink:#f4ecdd}
+body[data-pb-theme=marriage]{--lime:#c9d77e;--lime-rgb:201,215,126;--pb-on:#3e2516;--pb-bg:#45291a;--pb-panel:#583722;--pb-line:#8a6a52;--ink:#f4ecdd}
+body[data-pb-theme]{background:var(--pb-bg)!important;color:var(--ink)}
+body[data-pb-theme] header.pb-refined-v2{background:var(--pb-bg)!important;border-color:var(--pb-line)!important}
+body[data-pb-theme] header.pb-refined-v2 .brand,body[data-pb-theme] header.pb-refined-v2 button,body[data-pb-theme] header.pb-refined-v2 summary{color:var(--lime)!important}
+body[data-pb-theme] .pbx,body[data-pb-theme] .pbr{background:radial-gradient(ellipse at 50% 0%,rgba(var(--lime-rgb),.14),transparent 60%)}
+body[data-pb-theme] .pbr-top-row,body[data-pb-theme] .pbr-mv,body[data-pb-theme] .pbr-more-in button{background:rgba(0,0,0,.18)}
+body[data-pb-theme] .pbr-axis i,body[data-pb-theme] .pbplay .pbp-segs u{background:rgba(0,0,0,.28)}
+body[data-pb-theme] .pbplay .pbp-segs u.on,body[data-pb-theme] .pbr-axis u{background:var(--lime)}
+body[data-pb-theme] .pbplay .candidate{background:var(--pb-panel)!important}
+
+/* 홈 = 사파이어 제이드(플랜더스 틸) + 선라이즈 시트러스 (각 게임 카드에는 그 세계의 포인트 색) */
+:root{--pb-blue:#bdd7de;--pb-green:#c9d77e;--pb-sun:#f6d98a}
+body[data-pb-theme=home]{--lime:#bef202;--lime-rgb:190,242,2;--pb-on:#123f42;--pb-bg:#14474b;--pb-panel:#1b676b;--pb-line:#4c8e91;--ink:#f2faf0}
+body[data-pb-theme=common]{--lime:#f6d98a;--lime-rgb:246,217,138;--pb-on:#3e2516;--pb-bg:#45291a;--pb-panel:#583722;--pb-line:#8a6a52;--ink:#f4ecdd}
+body[data-pb-theme] header .brand span,body[data-pb-theme] header .brand{color:var(--lime)!important}
+body[data-pb-theme] header nav{background:var(--pb-panel)!important;border-color:var(--pb-line)!important}
+body[data-pb-theme=home] .pb-wordmark,body[data-pb-theme=home] .pb-footer,body[data-pb-theme=home] .pb-footer em,body[data-pb-theme=home] .pb-multi .pb-icon,body[data-pb-theme=home] .pb-multi strong,body[data-pb-theme=home] .pb-utility .pb-icon{color:var(--lime)!important}
+body[data-pb-theme=home] .pb-footer i{background:var(--pb-line)!important}
+body[data-pb-theme=home] .pb-subtitle{color:#d4e8e4!important}
+body[data-pb-theme=home] .pb-game .pb-portrait{background-color:var(--pb-panel)!important}
+body[data-pb-theme=home] .pb-game,body[data-pb-theme=home] .pb-multi,body[data-pb-theme=home] .pb-utility{background:var(--pb-panel)!important;border-color:var(--pb-line)!important;color:var(--ink)!important}
+body[data-pb-theme=home] .pb-home-v1 .pb-game .pb-portrait::after{background:linear-gradient(90deg,var(--pb-panel) 0%,rgba(27,103,107,.55) 32%,rgba(27,103,107,0) 62%)}
+body[data-pb-theme=home] .pb-game:has([data-pb-start=dating]){--acc:var(--pb-blue)}
+body[data-pb-theme=home] .pb-game:has([data-pb-start=marriage]){--acc:var(--pb-green)}
+body[data-pb-theme=home] .pb-game{border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
+body[data-pb-theme=home] .pb-game .pb-icon,body[data-pb-theme=home] .pb-game .pb-icon svg{color:var(--acc)!important}
+body[data-pb-theme=home] .pb-game .pb-start{background:var(--acc)!important;color:var(--pb-on)!important}
+/* 공통 화면: 연애 기록은 블루, 결혼 기록은 그린 */
+body[data-pb-theme=common] [data-pb-resume=dating] .pbg-ic,body[data-pb-theme=common] [data-pb-start=dating] .pbg-ic,body[data-pb-theme=common] .pbm-row:nth-child(1) .pbm-ic{color:var(--pb-blue)}
+body[data-pb-theme=common] [data-pb-resume=marriage] .pbg-ic,body[data-pb-theme=common] [data-pb-start=marriage] .pbg-ic,body[data-pb-theme=common] .pbm-row:nth-child(2) .pbm-ic{color:var(--pb-green)}
+body[data-pb-theme=common] [data-pb-resume=dating]{border-color:color-mix(in srgb,var(--pb-blue) 60%,transparent)}
+body[data-pb-theme=common] [data-pb-resume=marriage]{border-color:color-mix(in srgb,var(--pb-green) 60%,transparent)}
+body[data-pb-theme=common] .pbg-tabs [data-pg-rank-theme=dating].on{background:var(--pb-blue);border-color:var(--pb-blue)}
+body[data-pb-theme=common] .pbg-tabs [data-pg-rank-theme=marriage].on{background:var(--pb-green);border-color:var(--pb-green)}
+body[data-pb-theme=common] .pbg-rank,body[data-pb-theme=common] .pbg-card,body[data-pb-theme=common] .pbm-row{background:var(--pb-panel)}
+body[data-pb-theme=common] .pbg-row{border-color:rgba(0,0,0,.18)}
+body[data-pb-theme=home] .pb-game::after{background:linear-gradient(90deg,var(--pb-panel) 0%,var(--pb-panel) 32%,rgba(27,103,107,.85) 43%,rgba(27,103,107,0) 62%)!important}
+
+/* 회사·모두의 화면(전체 랭킹) = 홈과 같은 틸 + 라임 / 나의 게임 화면 = 다크 코코아 */
+body[data-pb-theme=company]{--lime:#bef202;--lime-rgb:190,242,2;--pb-on:#123f42;--pb-bg:#14474b;--pb-panel:#1b676b;--pb-line:#4c8e91;--ink:#f2faf0}
+body[data-pb-theme=company] .pbg-tabs [data-pg-rank-theme=dating].on{background:var(--pb-blue);border-color:var(--pb-blue)}
+body[data-pb-theme=company] .pbg-tabs [data-pg-rank-theme=marriage].on{background:var(--pb-green);border-color:var(--pb-green)}
+body[data-pb-theme=company] .pbg-rank{background:var(--pb-panel)}
+body[data-pb-theme=company] .pbg-row{border-color:rgba(0,0,0,.15)}
+body[data-pb-theme=company] .pbg-row.top{background:linear-gradient(90deg,rgba(190,242,2,.12),transparent)}
+
+/* 홈: 우측 상단 메뉴 숨김, 하단 작은 링크 */
+body[data-pb-view=home] header .pb-menu{visibility:hidden}
+.pb-home-links{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px 0 4px;font-size:11.5px}
+.pb-home-links button,.pb-home-links a{background:none;border:0;padding:6px 2px;color:rgba(242,250,240,.55);font:inherit;text-decoration:none}
+.pb-home-links i{color:rgba(242,250,240,.3);font-style:normal}
+/* 멀티버스 = 나의 기록 통합 */
+.pbm-row em{display:block;font-style:normal;font-size:11px;color:#cdbfae;margin-top:3px;line-height:1.45}
+button.pbm-row{width:100%;cursor:pointer}
+.pbm-tip{text-align:center;color:#a8957f;font-size:11px;margin:10px 0 0}
+
+/* 오늘의 대결 */
+.pbd-duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:4px 0 12px}
+.pbd-card{position:relative;background:var(--pb-panel);border:2px solid var(--lime);border-radius:18px;padding:6px 6px 10px;color:#fff;font:inherit;text-align:center;transition:transform .25s,opacity .25s}
+.pbd-card:disabled{cursor:default}
+.pbd-ph{aspect-ratio:3/3.9;border-radius:13px;margin-bottom:6px}
+.pbd-card b{display:block;font-size:19px;font-weight:900}
+.pbd-card small{display:block;font-size:10.5px;color:#cfe3df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbd-card em{position:absolute;top:12px;left:12px;font-style:normal;background:var(--lime);color:var(--pb-on);font-weight:900;font-size:18px;border-radius:999px;padding:3px 10px}
+.pbd-card.mine{transform:scale(1.03);box-shadow:0 0 26px rgba(var(--lime-rgb),.5)}
+.pbd-card.other{opacity:.55;border-color:var(--pb-line)}
+.pbd-card.other em{background:#fff;color:#123f42}
+.pbd-vs{width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--pb-on);display:grid;place-items:center;font-weight:900;font-style:italic}
+.pbd-bar{height:12px;border-radius:9px;background:#fff;overflow:hidden}
+.pbd-bar i{display:block;height:100%;background:var(--lime)}
+.pbd-count,.pbd-hint{text-align:center;color:#d4e8e4;font-size:12.5px;margin:8px 0 0}
+.pbd-hint{color:var(--lime);font-weight:700}
+.pbd-card:disabled{opacity:1!important;filter:none!important}
+.pbd-card.other:disabled{opacity:.5!important}
+
+.pbd-head{margin:10px 0 18px}
+.pbd-head small{display:block;color:var(--lime);font-size:11px;letter-spacing:.18em;font-weight:700;margin-bottom:8px}
+.pbd-head h1{font-family:var(--pb-sans)!important;font-weight:900!important;font-size:clamp(22px,6.6vw,28px)!important;line-height:1.3!important;letter-spacing:-.03em!important;word-break:keep-all;padding:0 8px}
+
+/* 효과음 아이콘 */
+header.pb-refined-v2{position:relative}
+.pb-sound-btn{position:absolute;right:52px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;display:grid;place-items:center;color:rgba(255,255,255,.45)!important;padding:0}
+.pb-sound-btn.on{color:var(--lime)!important}
+body[data-pb-view=home] .pb-sound-btn{right:15px}
+
+.pbm-story{margin:26px 4px 22px;text-align:center;font-size:17px;line-height:1.9;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
+.pbm-story b{color:var(--lime);font-weight:900}
+
+/* 결과 카드 팝업: 제목·닫기 박스 없이 작은 × */
+dialog.pb-card-modal{position:fixed;padding:14px 14px 10px!important;background:#151515!important;border:0!important;border-radius:22px!important;max-width:380px;width:calc(100% - 28px)}
+dialog.pb-card-modal::backdrop{background:rgba(0,0,0,.78)}
+.pb-card-x{position:absolute;top:6px;right:8px;width:40px;height:40px;border:0;background:none;color:rgba(255,255,255,.7);font-size:26px;line-height:1;z-index:2}
+dialog.pb-card-modal .pb-card-img{margin:0}
+dialog.pb-card-modal .pb-card-tip{margin:10px 0 2px}
+/* 우측 상단 메뉴 전체 제거 (뒤로가기·로고로 홈 이동, 스피커만 남김) */
+header .pb-menu{display:none!important}
+.pb-sound-btn{right:15px!important}
+/* 홈 카드: START 밑 '이어서 하기/결과 보기' 숨김 (START 누르면 팝업으로 선택) */
+.pb-game .pb-resume,.pb-game .pb-resume-spacer{display:none!important}
+/* 결과 화면 정리: 중복 문구 제거 */
+.pbr-win{justify-content:center!important;align-self:center}
+.pbr-title{margin-bottom:18px!important}
+/* 결과 상단: 배경 뿌연 그라데이션 제거(헤더 밑 경계선 원인), 우승자 글씨 키움 */
+body[data-pb-theme] .pbr,.pbr,body[data-pb-theme] .pbx{background:none!important}
+.pbr-title{margin-top:6px!important}
+.pbr-hero{grid-template-columns:1fr 1fr!important;gap:14px!important}
+.pbr-win .pbr-stars{font-size:16px;letter-spacing:.35em;margin-bottom:4px}
+.pbr-win .pbr-ribbon{font-size:17px;padding:7px 18px}
+.pbr-win .pbr-name{margin-top:8px}
+.pbr-win .pbr-name b{font-size:clamp(40px,13vw,54px);word-break:keep-all;line-height:1.08}
+.pbr-win-line{margin:12px 0 0!important;font-size:17px!important;line-height:1.5;color:var(--ink)!important;opacity:.8;text-align:center}
+/* DELULU 결과 리포트 — 간결 버전 */
+.dlr{color:#f5f5ef;padding:0 0 20px}
+.dlr-hero{position:relative;overflow:hidden;border-radius:22px;margin:4px 0 14px;isolation:isolate}
+.dlr-hero>.dlr-bg{position:absolute!important;inset:0;aspect-ratio:auto!important;border-radius:0;z-index:-1}
+.dlr-hero>.dlr-bg img{object-fit:cover!important;filter:blur(18px) saturate(1.3) brightness(.62);transform:scale(1.25)}
+.dlr-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(16,17,19,.15),rgba(16,17,19,.85) 92%)}
+.dlr-hero-in{padding:22px 18px 22px;text-align:center}
+.dlr-kick{font:italic 900 13px Pretendard,"Pretendard Variable","Apple SD Gothic Neo",sans-serif;letter-spacing:.2em;color:#d9f921}
+.dlr-pola{width:66%;margin:14px auto 0;background:#fff9ed;color:#222;padding:9px 9px 12px;border-radius:12px;transform:rotate(-3deg);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.dlr-pola .dlr-ph{aspect-ratio:3/3.5;border-radius:7px}
+.dlr-pola .dlr-ph img{object-fit:cover!important}
+.dlr-pola b{display:block;font-size:24px;letter-spacing:-.04em;margin-top:8px}
+.dlr-type{margin-top:20px}
+.dlr-type small{display:block;font:bold 11px Pretendard,"Pretendard Variable","Apple SD Gothic Neo",sans-serif;letter-spacing:.18em;color:#e9e9e0}
+.dlr-type h2{margin:6px 0 0;font-size:30px;letter-spacing:-.05em;color:#d9f921}
+.dlr-box{background:#191b17;border:1px solid #34382e;border-radius:18px;padding:16px;margin:10px 0}
+.dlr-comment{margin:8px 0 0;font-size:15px;line-height:1.7;color:#eee}
+.dlr-flow{display:grid;grid-template-columns:repeat(6,1fr);margin-top:14px;position:relative}
+.dlr-flow::before{content:"";position:absolute;left:8%;right:8%;top:15px;height:1px;background:#4d5140}
+.dlr-flow>div{text-align:center;position:relative}
+.dlr-flow b{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 4px;border-radius:16px;background:#26291f;border:1px solid #4d5140;font-size:13px;color:#f5f5ef}
+.dlr-flow .on b{background:#d9f921;border-color:#d9f921;color:#121411}
+.dlr-flow small{display:block;margin-top:6px;font-size:10.5px;color:#a9aaa1}
+.dlr-dna{display:grid;grid-template-columns:86px 1fr 42px;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+.dlr-dna .dl-track{margin:0}
+.dlr-dna b{text-align:right;color:#d9f921}
+.dlr-three{margin-top:12px}
+.dlr-three .dl-photo img{object-fit:cover!important}
+.dlr-actions{display:grid;gap:8px;margin:16px 0 0}
+.dlr-actions>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlr-actions button{min-height:48px;border-radius:12px}
+.dlr-actions .primary{background:#d9f921;color:#121411;font-weight:900;font-size:16px}
+.dlr-foot{text-align:center;color:#8d8f85;font:italic bold 11px Pretendard,"Pretendard Variable","Apple SD Gothic Neo",sans-serif;letter-spacing:.18em;margin:18px 0 0}
+.dlr-note{margin:8px 0 0;font-size:11.5px;color:#8d8f85;text-align:right}
+.dlr-kw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #34382e;font-size:13px}
+.dlr-kw span{width:86px;color:#f5f5ef}
+.dlr-kw b{background:#d9f921;color:#121411;border-radius:20px;padding:5px 12px;font-size:14px}
+.dlr-insight{border-color:#4d5a1f;background:linear-gradient(160deg,#20240f,#191b17 60%)}
+.dlr-insight p{margin:0;font-size:16px;line-height:1.75;color:#f5f5ef;letter-spacing:-.02em;word-break:keep-all}
+.dlr-insight p+p{margin-top:10px}
+.dlr-insight p:first-child{font-size:17.5px;font-weight:800;color:#d9f921}
+/* 대결 화면 아이콘: 손그림 하트 → 테마 아이콘(연애 하트/결혼 반지) */
+.pbplay .pbp-ticon{display:inline-grid;place-items:center;color:var(--lime);flex:none}
+.pbplay .pbp-title .pbp-ticon{width:34px;height:34px;margin-left:6px}
+.pbplay .pbp-ticon svg{width:100%;height:100%}
+.pbplay .pbp-ticon-sm{width:28px;height:28px}
+.pbplay .pbp-tip .pbp-ticon{color:var(--lime)!important}
+.pbm .pbg-head h1 small{display:block;font-family:var(--pb-serif);font-weight:400;font-style:italic;font-size:15px;letter-spacing:.32em;margin-top:8px;color:var(--lime)}
+/* 라운드 전환 안내 (라운드 완료 화면 대신) */
+.pb-round-toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9000;background:var(--lime);color:var(--pb-on);font-weight:900;font-size:22px;letter-spacing:-.02em;padding:14px 26px;border-radius:40px;box-shadow:0 12px 30px rgba(0,0,0,.45);pointer-events:none;animation:pbToast 1.5s ease forwards}
+@keyframes pbToast{0%{opacity:0;transform:translate(-50%,-40%) scale(.9)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-55%)}}
+/* DELULU 카운터 한 줄 */
+.dl-counter-line{display:flex!important;align-items:center;gap:14px;padding:8px 12px!important;font-size:14px!important;font-weight:800;white-space:nowrap;border-radius:20px!important}
+.dl-counter-line i{width:1px;height:12px;background:currentColor;opacity:.35}
+.dl-counter-line .dl-cnt-yes{color:#c0392b}
+/* DELULU 스와이프 화면: 시안처럼 > 가 오른쪽에 있어서 스피커는 왼쪽(예전 메뉴 자리)으로 */
+body[data-screen="delulu"][data-delulu-phase="choose"] .pb-sound-btn{right:auto!important;left:15px!important}
+body[data-screen="delulu"][data-delulu-phase="choose"] .pb-sound-btn{color:#1f2a24!important}
+.dl-swipe-head{position:relative}
+.dl-swipe-head>div:first-child{padding-right:0}
+.dl-swipe-head .dl-counter-line{position:absolute;right:24px;top:4px}
+/* DELULU 사진: 관리자 '사진 관리'와 똑같이 3:4 틀에 꽉 차게(cover, 가운데 기준) — 모든 DELULU 사진 공통 */
+.dl-swipe-screen .dl-polaroid{width:min(66vw,34dvh,300px)!important}
+html body .dl-photo::before,html body .dl-photo::after{display:none!important}
+/* 홈 상단: 원래 시안 정렬 — PLANDER'S만 왼쪽 정렬, BREAK TIME 가로 꽉 차게, 부제 옆 라인 */
+body[data-screen="home"] #pbBack{display:none!important}
+body[data-screen="home"] #pbBrand{left:14px!important;right:auto!important;transform:none!important;font-size:19px!important;letter-spacing:.04em!important;text-align:left;justify-content:flex-start;width:auto!important}
+body[data-screen="home"] #pbBrand span{display:none!important}
+body[data-screen="home"] .pb-wordmark{font-size:calc((min(100vw,480px) - 28px) * .1795)!important;line-height:.95!important;margin:2px 0 0!important;white-space:nowrap}
+body[data-screen="home"] .pb-subtitle{display:flex;align-items:center;gap:10px;margin-top:6px!important;white-space:nowrap}
+body[data-screen="home"] .pb-subtitle::after{content:"";flex:1;height:1px;background:var(--lime);opacity:.8}
+/* 홈 카드 일러스트 */
+.pb-home-v1 .pb-game .pb-illu{opacity:1!important}
+.pb-home-v1 .pb-game .pb-illu svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 홈 카드 일러스트(누끼 PNG/WebP) */
+.pb-home-v1 .pb-game .pb-illu{left:34%!important;background:transparent!important}
+.pb-home-v1 .pb-game .pb-illu img{position:absolute;inset:auto 0 0 auto!important;width:auto!important;height:100%!important;max-width:none;object-fit:contain!important}
+.pb-home-v1 .pb-game .pb-illu::after{display:none!important}
+.pb-home-v1 .pb-game .pb-illu img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%);mask-image:linear-gradient(90deg,transparent 0,#000 28%)}
+/* 홈 카드 일러스트: 흐림/그라데이션 없이 원본 그대로 */
+.pb-home-v1 .pb-game .pb-illu{left:0!important;opacity:1!important}
+.pb-home-v1 .pb-game .pb-illu img{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important;filter:none!important}
+.pb-home-v1 .pb-game::before,.pb-home-v1 .pb-game::after{display:none!important}
+.pb-home-v1 .pb-game .pb-game-text{background:none!important}
+.pb-home-v1 .pb-game .pb-game-text h2{text-shadow:0 1px 8px rgba(10,40,42,.55)}
+/* 연애 카드: 원본 일러스트(앉은 상반신) — 얼굴을 오른쪽에 두고 뻗은 팔은 카드 밖으로 */
+.pb-home-v1 .pb-game:first-child .pb-illu img{right:-46%!important}
+.pb-home-v1 .pb-game:nth-child(2) .pb-illu img{right:-24%!important}
+/* 홈 DELULU 카드: 타로카드 → 춤추는 커플 누끼 */
+.pb-home-v1 .pb-delulu .pb-collage{background-image:url(./pb-home-delulu.webp)!important;background-size:contain!important;background-position:right 6px bottom!important;inset:6px 0 0 52%!important}
+/* DELULU 커플 이미지 키움: 카드 위로 살짝 튀어나오게 */
+.pb-home-v1 .pb-delulu{overflow:visible!important}
+.pb-home-v1 .pb-delulu .pb-collage{inset:-34px 0 0 44%!important;background-position:right 2px bottom!important;border-bottom-right-radius:8px}
+.pb-home-v1 .pb-delulu:after{border-radius:8px}
+.pb-home-v1 .pb-delulu{margin-top:30px!important}
+/* DELULU 커플: 카드 안에서만, 크게(다리는 카드 아래로 잘림) */
+.pb-home-v1 .pb-delulu{overflow:hidden!important;margin-top:0!important}
+.pb-home-v1 .pb-delulu .pb-collage{inset:0 0 0 46%!important;background-size:auto 128%!important;background-position:right 10px top 6px!important}
+/* DELULU 카드: 이미지 잠시 제거(유리님이 맞춤 이미지 제작 예정) */
+.pb-home-v1 .pb-delulu{overflow:hidden!important;margin-top:0!important}
+.pb-home-v1 .pb-delulu .pb-collage{background-image:none!important}
+/* DELULU 카드: 밤하늘 배경 + 춤추는 커플 합성 이미지 한 장 */
+.pb-home-v1 .pb-delulu{background:#14243f url(./pb-home-delulu.webp) center/cover no-repeat!important}
+.pb-home-v1 .pb-delulu .pb-collage{display:none!important}
+.pb-home-v1 .pb-delulu:after{display:none!important}
+.pb-home-v1 .pb-delulu-text h3,.pb-home-v1 .pb-delulu-text p{text-shadow:0 1px 6px rgba(5,12,30,.6)}
+/* 아이폰 가로 회전 시 글자 자동 확대 방지 + 가로 화면에서도 세로 레이아웃 폭 유지 */
+html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+@media (orientation:landscape) and (max-height:500px){body{max-width:480px;margin:0 auto!important}}
+/* DELULU 글씨체: 원래 시안(DELULU_EP0X_Question) 기준
+   헤더·질문 = Pretendard / EP 번호 = 가는 이탤릭 + 양옆 선 / 에피소드 제목·설명 = 나눔 손글씨 붓 */
+body[data-screen="delulu"] header #pbBrand,body[data-screen="delulu"] header #pbBrand span{font-family:Pretendard,system-ui,sans-serif!important;font-style:normal!important;font-weight:500!important;letter-spacing:.01em!important;color:#f3eee4!important;font-size:15px!important}
+body[data-screen="delulu"][data-delulu-phase="choose"] header #pbBrand,body[data-screen="delulu"][data-delulu-phase="choose"] header #pbBrand span{color:#1f2a24!important}
+.dl-epnum{display:flex!important;align-items:center;justify-content:center;gap:12px;font:italic 300 26px/1 Pretendard,system-ui,sans-serif!important;letter-spacing:.02em;color:#f3eee4!important}
+.dl-epnum i{display:block;width:46px;height:1px;background:currentColor;opacity:.7}
+.dl-scene-pill{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0 4px!important;font:400 54px/1.1 "Nanum Brush Script",cursive!important;color:#f1deb0!important;letter-spacing:0!important}
+.dl-scene>p{font-family:"Nanum Brush Script",cursive!important;font-size:22px!important;line-height:1.35!important;color:#f3eee4!important}
+.dl-scene h2,.dl-scene h2 em{font-family:Pretendard,system-ui,sans-serif!important}
+.dl-swipe-head h2{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:0}
+.dl-swipe-head h2 em{font:italic 300 18px/1 Pretendard,system-ui,sans-serif;color:#3d4a2a;letter-spacing:.02em}
+.dl-swipe-head h2 span{font:400 46px/1.05 "Nanum Brush Script",cursive;color:#1f2a24;letter-spacing:0}
+.dl-swipe-head p{font-family:Pretendard,system-ui,sans-serif!important;font-size:14px!important;color:#2b2f2a!important;margin-top:4px!important}
+.dl-counter-line,.dl-counter-line span{font-family:Pretendard,system-ui,sans-serif!important}
+body[data-screen="delulu"] button,body[data-screen="delulu"] .dl-scene h2 em{font-family:Pretendard,system-ui,sans-serif!important}
+/* DELULU 스와이프: 글씨 참고 시안(최종 선택) — 가운데 정렬 붓글씨 제목·질문, 가는 SWIPE UP */
+.dl-swipe-head{display:block!important;text-align:center;padding-top:30px!important}
+.dl-swipe-head>div:first-child{width:100%}
+.dl-swipe-head h2{align-items:center!important}
+.dl-swipe-head h2 em{color:#fff!important;font-size:15px!important;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.dl-swipe-head h2 span{color:#fff!important;font-size:54px!important;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.dl-swipe-head p{font:400 22px/1.3 "Nanum Brush Script",cursive!important;color:#fff!important;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.4);margin-top:2px!important}
+.dl-swipe-head .dl-counter-line{top:0!important;right:0!important;padding:4px 10px!important;font-size:12.5px!important;background:rgba(255,255,255,.55)!important}
+.dl-swipe-screen .dl-polaroid b,.dl-swipe-screen .dl-polaroid strong{font-weight:600!important;letter-spacing:-.02em}
+.dl-swipe-screen [class*=swipe-hint] b,.dl-swipe-screen .dl-swipe-up b,.dl-swipe-screen .dl-swipe-hint strong{font-weight:300!important;letter-spacing:.22em!important}
+.dl-swipe-head .dl-counter-line{right:14px!important}
+.dl-swipe-head .dl-counter-line span{font-size:12.5px!important}
+.dl-swipe-screen .dl-polaroid h2{font-family:Pretendard,system-ui,sans-serif!important;font-weight:500!important;letter-spacing:-.02em!important}
+.dl-swipe-screen .dl-polaroid p{font-family:Pretendard,system-ui,sans-serif!important;font-weight:400!important}
+.dl-swipe-instruction span{font-family:Pretendard,system-ui,sans-serif!important;font-weight:300!important;letter-spacing:.24em!important}
+.dl-swipe-screen .dl-center{font-family:Pretendard,system-ui,sans-serif!important;font-weight:300!important}
+body[data-screen="delulu"] header #pbBrand,body[data-screen="delulu"] header #pbBrand span{font-weight:400!important}
+/* 홈 상단: PLANDER'S 키움 + BREAK TIME 양쪽 여백 동일(가운데 정렬) */
+body[data-screen="home"] #pbBrand{font-size:24px!important;left:18px!important;letter-spacing:.05em!important}
+body[data-screen="home"] .pb-wordmark{display:block;text-align:center!important;width:100%;font-size:calc((min(100vw,480px) - 36px) * .1795)!important;padding:0!important;margin-left:0!important;margin-right:0!important}
+body[data-screen="home"] .pb-wordmark{transform:translateX(-1.25px)}
+/* 글씨체 3종 통일: ① Pretendard(기본) ② Pretendard 굵은 기울임(영어 포인트) ③ 나눔손글씨 붓(DELULU 전용) */
+body:not([data-screen="delulu"]) .pbx-brush,body:not([data-screen="delulu"]) .pbx-script,body:not([data-screen="delulu"]) .pb-brush{font-family:Pretendard,"Pretendard Variable",sans-serif!important;font-weight:900!important;letter-spacing:-.03em!important;transform:none!important}
+body:not([data-screen="delulu"]) .pbx-brush{font-size:44px!important}
+body:not([data-screen="delulu"]) .pbx-script{font-style:italic;font-size:26px!important}
+/* 전체 랭킹: 영어 큰 제목 */
+.pbg-hero{text-align:center;margin:6px 0 18px}
+.pbg-hero small{display:block;font:italic 800 13px/1 Pretendard,sans-serif;letter-spacing:.3em;color:var(--lime);opacity:.85}
+.pbg-hero h1{margin:6px 0 0;font:italic 900 clamp(56px,17vw,76px)/.92 Pretendard,sans-serif;letter-spacing:-.04em;color:var(--lime)}
+.pbg-hero p{margin:8px 0 0;font-size:13px;color:var(--ink);opacity:.75}
+.pbg-count{text-align:center;font-size:13px;opacity:.7;margin:14px 0 0}
+.pbg-count b{color:var(--lime)}
+/* 오늘의 대결: 큰 질문(두 줄 균형) + 카드 아래로, 화면 전체 밸런스 */
+.pbd{min-height:calc(100dvh - 56px);display:flex!important;flex-direction:column;justify-content:center;gap:clamp(22px,5vh,44px);padding-bottom:28px!important}
+.pbd-head{margin:0!important;text-align:center}
+.pbd-head small{font-size:12px!important;letter-spacing:.3em!important}
+.pbd-head h1{font-size:clamp(32px,9.2vw,40px)!important;line-height:1.22!important;letter-spacing:-.04em!important;text-wrap:balance;word-break:keep-all;max-width:11em;margin:14px auto 0!important}
+.pbd-duo{align-items:stretch!important;gap:10px!important}
+.pbd-card{display:flex!important;flex-direction:column;margin:0!important;transform:none!important}
+.pbd-card .pbd-ph{aspect-ratio:3/4!important;width:100%}
+.pbd-card .pbd-ph img{object-fit:cover!important}
+.pbd-card>span,.pbd-card>p,.pbd-card small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pbd .pbg-note{margin-top:0!important}
+.pbg-hero h1{font-weight:900!important;-webkit-text-stroke:2px var(--lime);paint-order:stroke fill}
+/* 오늘의 대결: 두 카드 같은 크기, VS는 카드 사이 가운데에 겹치게 */
+.pbd-duo{position:relative;grid-template-columns:1fr 1fr!important;gap:12px!important}
+.pbd-duo .pbd-vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;width:48px!important;height:48px!important;font-size:19px;box-shadow:0 0 0 5px var(--pb-bg)}
+.pbd-card{height:100%;justify-content:flex-start}
+.pbd-card>*:last-child{margin-top:auto}
+/* 오늘의 대결: TODAY'S MATCH 위로 띄우고, 질문 크게·자간 넓게 화면 꽉 차게 */
+.pbd{justify-content:flex-start!important;gap:clamp(18px,3.6vh,34px)!important;padding-top:8px!important}
+.pbd-head small{display:block;font-size:13px!important;letter-spacing:.42em!important;margin:0 0 clamp(18px,4vh,36px)!important}
+.pbd-head h1{font-size:clamp(40px,12.4vw,54px)!important;line-height:1.18!important;letter-spacing:.02em!important;max-width:none!important;margin:0!important}
+/* 오늘의 대결 질문: Pretendard 블랙 기울임, 둘째 줄 라임 (앱 영어 포인트와 통일) */
+.pbd-head h1{font-family:Pretendard,"Pretendard Variable",sans-serif!important;font-style:italic!important;font-weight:900!important;letter-spacing:-.03em!important;line-height:1.12!important;color:#f3f7ec}
+.pbd-head h1 em{font-style:italic;color:var(--lime)}
+.pbd-head h1>span>span,.pbd-head h1 em{white-space:nowrap}
+.pbd-head h1>span{display:block;line-height:1.14}
+/* DELULU 스와이프: 스크롤 없이 한 화면에 */
+.dl-swipe-screen{min-height:0!important;height:calc(100dvh - 47px);display:flex!important;flex-direction:column;padding:6px 12px 10px!important;overflow:hidden;box-sizing:border-box}
+.dl-swipe-head{padding-top:10px!important;flex:none}
+.dl-swipe-head h2 em{font-size:13px!important}
+.dl-swipe-head h2 span{font-size:44px!important}
+.dl-swipe-head p{font-size:19px!important;margin-top:0!important}
+.dl-swipe-screen .dl-deck{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px 14px!important}
+.dl-swipe-screen .dl-polaroid{width:auto!important;height:100%;max-height:100%;aspect-ratio:auto;display:flex;flex-direction:column;max-width:min(78vw,330px)}
+.dl-swipe-screen .dl-polaroid .dl-stage-photo{flex:1 1 auto;min-height:0;height:auto!important;width:auto!important;aspect-ratio:3/4!important;align-self:center;max-width:100%}
+.dl-swipe-screen .dl-polaroid h2{font-size:21px!important;margin:3px 0!important}
+.dl-swipe-instruction{flex:none;margin:0!important;padding:0!important;gap:2px!important}
+.dl-swipe-instruction svg{width:14px;height:18px}
+.dl-swipe-instruction span{font-size:17px!important}
+.dl-swipe-screen .dl-center{flex:none;margin:2px 0 8px!important;font-size:12.5px!important}
+.dl-swipe-screen .dl-vote-controls{flex:none;margin:0!important}
+.dl-swipe-screen .dl-secondary-actions{flex:none;margin:6px 0 0!important}
+.dl-swipe-screen .dl-polaroid{height:auto!important;max-height:none!important;width:min(74vw,300px,calc((100dvh - 475px) * .75 + 20px))!important;max-width:none!important;display:block}
+.dl-swipe-screen .dl-polaroid .dl-stage-photo{width:100%!important;height:auto!important;flex:none}
+.dl-swipe-screen .dl-vote-controls{justify-content:center!important;margin-left:auto!important;margin-right:auto!important;width:100%;max-width:340px}
+.dl-swipe-screen .dl-secondary-actions{justify-content:center!important;text-align:center}
+.pbd-next{display:block;margin:4px auto 0;padding:14px 28px;border-radius:30px;border:0;background:var(--lime);color:var(--pb-on);font:italic 900 17px Pretendard,sans-serif;letter-spacing:-.01em}
+/* DELULU 스와이프: 알약 겹침 해소(제목 위 가운데로), 안내문·번호 제거, 이름 굵게 */
+.dl-swipe-head{display:flex!important;flex-direction:column;align-items:center;padding-top:8px!important}
+.dl-swipe-head .dl-counter-line{position:static!important;order:-1;margin:0 auto 6px!important}
+.dl-swipe-head>div:first-child{order:0}
+.dl-swipe-screen .dl-center{display:none!important}
+.dl-swipe-instruction{margin-bottom:8px!important}
+.dl-swipe-screen .dl-polaroid>small,.dl-swipe-screen .dl-polaroid small:first-of-type{display:none!important}
+.dl-swipe-screen .dl-polaroid h2{font-weight:800!important}
+.dl-swipe-screen .dl-polaroid h2{margin-top:8px!important}
+.dl-swipe-screen .dl-polaroid{width:min(76vw,310px,calc((100dvh - 430px) * .75 + 20px))!important}
+/* DELULU 스와이프: 카운터 두 줄로 우측 상단, 제목 위로 올리고 카드와 SWIPE UP 간격 확보 */
+.dl-swipe-head{position:relative;padding-top:2px!important}
+.dl-swipe-head .dl-counter-line{position:absolute!important;top:2px!important;right:4px!important;margin:0!important;flex-direction:column!important;gap:0!important;padding:5px 10px!important;border-radius:14px!important;line-height:1.25;align-items:center}
+.dl-swipe-head .dl-counter-line span{font-size:12px!important}
+.dl-swipe-head h2 span{font-size:42px!important}
+.dl-swipe-screen .dl-polaroid{width:min(74vw,300px,calc((100dvh - 455px) * .75 + 20px))!important}
+.dl-swipe-screen .dl-deck{padding-bottom:22px!important}
+/* DELULU 스와이프: 모든 세로 간격을 같은 비율로 (space-evenly) */
+.dl-swipe-screen{justify-content:space-evenly!important;padding:0 12px!important}
+.dl-swipe-screen>*{margin-top:0!important;margin-bottom:0!important;flex:none!important}
+.dl-swipe-head{padding-top:0!important}
+.dl-swipe-screen .dl-deck{flex:none!important;padding:6px 10px 20px!important}
+.dl-swipe-instruction{margin:0!important}
+.dl-swipe-screen .dl-secondary-actions{margin-top:-14px!important}
+/* 홈 연애·결혼 카드 배경: 연애=노을 호수(주황), 결혼=밤 도시(파랑) */
+.pb-home-v1 .pb-game:first-child{background:#c9793a url(./pb-home-bg-dating.webp) center/cover no-repeat!important}
+.pb-home-v1 .pb-game:nth-child(2){background:#1d2c55 url(./pb-home-bg-marriage.webp) center/cover no-repeat!important}
+.pb-home-v1 .pb-game .pb-game-text h2,.pb-home-v1 .pb-game .pb-game-text small,.pb-home-v1 .pb-game .pb-game-text span{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.pb-home-v1 .pb-game .pb-illu,.pb-home-v1 .pb-game .pb-portrait{background:transparent!important}
+html body .pb-home-v1 .pb-gamegrid .pb-game .pb-portrait{background:transparent!important}
+html body .pb-home-v1 .pb-gamegrid .pb-game::after,html body .pb-home-v1 .pb-gamegrid .pb-game .pb-portrait::after{display:none!important;background:none!important}
+/* DELULU 카드: C안 — 사진 꽉 찬 입체 카드, 이름·설명은 사진 아래쪽 위에 */
+html body .dl-swipe-screen .dl-polaroid{position:relative;padding:0!important;background:#1b1d1a!important;border-radius:20px!important;overflow:hidden;width:min(78vw,320px,calc((100dvh - 400px) * .75))!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 2px 0 rgba(255,255,255,.25) inset,0 26px 40px -12px rgba(0,0,0,.55),0 10px 18px rgba(0,0,0,.25),-10px 12px 0 -2px rgba(255,255,255,.35),10px 20px 0 -4px rgba(255,255,255,.22)!important}
+html body .dl-swipe-screen .dl-polaroid .dl-stage-photo{margin:0!important;border-radius:0!important;aspect-ratio:3/4!important;width:100%!important}
+html body .dl-swipe-screen .dl-polaroid::after{content:"";position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.78));pointer-events:none;z-index:1}
+html body .dl-swipe-screen .dl-polaroid::before{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,0) 35%);pointer-events:none;z-index:2}
+html body .dl-swipe-screen .dl-polaroid h2,html body .dl-swipe-screen .dl-polaroid p{position:absolute;left:18px;right:18px;z-index:3;color:#fff!important;text-align:left;margin:0!important}
+html body .dl-swipe-screen .dl-polaroid h2{bottom:42px;font:400 40px/1 "Nanum Brush Script",cursive!important;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+html body .dl-swipe-screen .dl-polaroid p{bottom:18px;font:500 13px Pretendard,sans-serif!important;opacity:.92}
+html body .dl-swipe-screen .dl-polaroid hr{display:none!important}
+html body .dl-swipe-screen .dl-polaroid{width:min(80vw,330px,calc((100dvh - 330px) * .75))!important}
+/* DELULU 화면 색: 홈 카드(은하수 노을)와 이어지게 — 깊은 밤하늘 남보라 + 은하수 배경, 라임 포인트 유지 */
+body[data-screen="delulu"]:not([data-delulu-phase="choose"]){background:#121633 url(./pb-delulu-sky.webp) center top/100% auto no-repeat!important}
+body[data-screen="delulu"]:not([data-delulu-phase="choose"]) header{background:transparent!important;border-bottom-color:rgba(255,255,255,.12)!important}
+body[data-screen="delulu"] .dl-opening,body[data-screen="delulu"] .dlr{background:transparent!important;box-shadow:none!important}
+body[data-screen="delulu"] .dlr-box{background:rgba(18,22,51,.62)!important;border-color:rgba(190,180,255,.22)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body[data-screen="delulu"] .dlr-insight{background:linear-gradient(160deg,rgba(80,70,140,.45),rgba(18,22,51,.62) 60%)!important;border-color:rgba(217,249,33,.35)!important}
+html:has(body[data-screen="delulu"]:not([data-delulu-phase="choose"])){background:#121633!important}
+body[data-screen="delulu"]:not([data-delulu-phase="choose"]){min-height:100dvh}
+/* 오프닝 타로 아트: 검은 배경을 투명하게 뺀 이미지로 (네모 경계선 제거) */
+body[data-screen="delulu"] .dl-opening .dl-orbit{background:url(./pb-delulu-orbit.webp) center/contain no-repeat!important;mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}
+/* 확인 창: 문장 단위 줄바꿈 + 가운데 정렬, 버튼 포커스 링 제거 */
+dialog.pb-ask p,.pb-ask p{text-align:center;word-break:keep-all;line-height:1.55;margin:0 0 22px}
+.pb-ask button:focus,.pb-ask button:focus-visible{outline:none!important;box-shadow:none!important}
+.pb-ask>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* DELULU 스와이프 배경: 에피소드마다 다른 장면(소개 화면 사진을 흐리게) */
+body[data-screen="delulu"][data-delulu-phase="choose"]{background:linear-gradient(rgba(10,10,14,.32),rgba(10,10,14,.12) 35%,rgba(10,10,14,.18) 70%,rgba(10,10,14,.45)),var(--dl-ep-art) center/cover no-repeat #1a1d22!important}
+body[data-delulu-ep="0"]{--dl-ep-art:url(./pb-dl-swipe-ep1.webp)}
+body[data-delulu-ep="1"]{--dl-ep-art:url(./pb-dl-swipe-ep2.webp)}
+body[data-delulu-ep="2"]{--dl-ep-art:url(./pb-dl-swipe-ep3.webp)}
+body[data-delulu-ep="3"]{--dl-ep-art:url(./pb-dl-swipe-ep4.webp)}
+body[data-delulu-ep="4"]{--dl-ep-art:url(./pb-dl-swipe-ep5.webp)}
+body[data-screen="delulu"][data-delulu-phase="choose"] header,body[data-screen="delulu"][data-delulu-phase="choose"] header *,body[data-screen="delulu"][data-delulu-phase="choose"] header #pbBrand,body[data-screen="delulu"][data-delulu-phase="choose"] header #pbBrand span{opacity:1!important;color:#f3eee4!important}
+body[data-screen="delulu"][data-delulu-phase="choose"] .pb-sound-btn{color:#f3eee4!important}
+body[data-screen="delulu"][data-delulu-phase="choose"] .dl-swipe-head,body[data-screen="delulu"][data-delulu-phase="choose"] .dl-swipe-head *{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+body[data-screen="delulu"][data-delulu-phase="choose"] .dl-swipe-head h2 em{color:#d9f921!important}
+
+/* EP.05 최종 선택 화면도 시안 배경 사진 */
+body[data-screen="delulu"][data-delulu-phase="review"][data-delulu-ep="4"]{background:linear-gradient(rgba(10,10,14,.35),rgba(10,10,14,.5)),url(./pb-dl-swipe-ep5.webp) center/cover no-repeat #1a1d22!important}
+html:has(body[data-screen="delulu"][data-delulu-phase="review"][data-delulu-ep="4"]){background:#1a1d22!important}
+/* 카드 깔끔하게: 뒤 겹침 사각형·광택·안쪽 테두리 제거, 그림자만 */
+html body .dl-swipe-screen .dl-polaroid{box-shadow:0 18px 36px -10px rgba(0,0,0,.6),0 6px 14px rgba(0,0,0,.3)!important;border:0!important;outline:0!important}
+html body .dl-swipe-screen .dl-polaroid::before{display:none!important}
+html body .dl-swipe-screen .dl-polaroid::after{height:34%!important;background:linear-gradient(transparent,rgba(0,0,0,.66))!important}
+html body .dl-swipe-screen .dl-polaroid .dl-stage-photo,html body .dl-swipe-screen .dl-polaroid img{filter:none!important;opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important;image-rendering:auto}
+/* 아래 어둡게 처리한 층이 예전 '겹친 카드' 규칙 때문에 살짝 기울어져 두 겹으로 보이던 것 수정 */
+html body .dl-swipe-screen .dl-polaroid::after{transform:none!important;border-radius:0!important;box-shadow:none!important;inset:auto 0 0 0!important;z-index:1!important}
+html body .dl-swipe-screen .dl-polaroid,html body .dl-swipe-screen .dl-polaroid .dl-stage-photo{background:transparent!important}
+
+/* 에피소드 소개 질문: 두 줄 고정, 구절 단위 줄바꿈, 핵심 구절만 라임 */
+body[data-screen="delulu"] .dl-scene h2.dl-q2{font:500 min(25px,6.6vw)/1.42 Pretendard,system-ui,sans-serif!important;color:#fff!important;letter-spacing:-.01em;word-break:keep-all;margin-left:auto;margin-right:auto}
+body[data-screen="delulu"] .dl-scene h2.dl-q2>span{display:block;white-space:nowrap}
+body[data-screen="delulu"] .dl-scene h2.dl-q2 em{font-style:normal!important;color:#d9f921!important;font-weight:600}
+/* EP.05 최종 선택: 인물 카드 크게, 스와이프 카드와 같은 사진 꽉 찬 스타일 */
+html body .dl-final-pick .dl-fan{display:flex!important;justify-content:center;align-items:flex-start;width:calc(100% + 12px)!important;max-width:none!important;margin:22px -6px 14px!important;padding:0!important}
+html body .dl-final-pick .dl-fan-card{position:relative;flex:0 0 36%!important;width:36%!important;max-width:none!important;padding:0!important;background:#1b1d1a!important;border:0!important;border-radius:14px!important;overflow:hidden;box-shadow:0 14px 28px -8px rgba(0,0,0,.7),0 4px 10px rgba(0,0,0,.35)!important;cursor:pointer}
+html body .dl-final-pick .dl-fan-card .dl-photo{aspect-ratio:3/4!important;border-radius:0!important;margin:0!important;width:100%!important;background:transparent!important}
+html body .dl-final-pick .dl-fan-card .dl-photo img{object-fit:cover!important;width:100%;height:100%}
+html body .dl-final-pick .dl-fan-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
+html body .dl-final-pick .dl-fan-card small{display:none!important}
+html body .dl-final-pick .dl-fan-card b{position:absolute;left:0;right:0;bottom:9px;z-index:1;color:#fff!important;font:400 min(26px,7vw)/1 "Nanum Brush Script",cursive!important;text-shadow:0 2px 8px rgba(0,0,0,.6);text-align:center;white-space:nowrap}
+html body .dl-final-pick .dl-fan-0{transform:rotate(-6deg) translateY(14px)!important;margin-right:-5%!important;z-index:1}
+html body .dl-final-pick .dl-fan-1{transform:none!important;z-index:2}
+html body .dl-final-pick .dl-fan-2{transform:rotate(6deg) translateY(14px)!important;margin-left:-5%!important;z-index:1}
+html body .dl-final-pick .dl-fan-card.dl-on{transform:translateY(-10px) scale(1.06)!important;z-index:3!important;box-shadow:0 0 0 3px #d9f921,0 0 26px rgba(217,249,33,.55),0 14px 28px -8px rgba(0,0,0,.7)!important;background:#1b1d1a!important}
+html body .dl-final-pick .dl-fan-hint{margin-top:18px!important}
+
+/* 최종 선택 3장: 옆 카드 이름 가려지지 않게 */
+html body .dl-final-pick .dl-fan-card{flex-basis:34%!important;width:34%!important}
+html body .dl-final-pick .dl-fan-0{margin-right:-3%!important}
+html body .dl-final-pick .dl-fan-2{margin-left:-3%!important}
+html body .dl-final-pick .dl-fan-card b{font-size:min(24px,6.2vw)!important}
+/* 최종 결과: 스와이프와 같은 사진 꽉 찬 카드 + 새 문구 */
+html body .dl-reveal-v2 .dl-reveal-card{position:relative;width:min(72vw,290px)!important;margin:18px auto 6px!important;padding:0!important;background:#1b1d1a!important;border:0!important;border-radius:20px!important;overflow:hidden;transform:none!important;box-shadow:0 22px 40px -12px rgba(0,0,0,.75),0 0 0 2px rgba(217,249,33,.85),0 0 34px rgba(217,249,33,.35)!important}
+html body .dl-reveal-v2 .dl-reveal-card .dl-photo{aspect-ratio:3/4!important;border-radius:0!important;margin:0!important;width:100%!important;background:transparent!important}
+html body .dl-reveal-v2 .dl-reveal-card .dl-photo img{object-fit:cover!important}
+html body .dl-reveal-v2 .dl-reveal-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+html body .dl-reveal-v2 .dl-reveal-card small{display:none!important}
+html body .dl-reveal-v2 .dl-reveal-card h2{position:absolute;left:0;right:0;bottom:16px;z-index:1;margin:0!important;color:#fff!important;font:400 46px/1 "Nanum Brush Script",cursive!important;text-shadow:0 2px 10px rgba(0,0,0,.55);text-align:center}
+html body .dl-reveal-v2 .dl-reveal-msg{font:400 15px/1.75 Pretendard,sans-serif!important;color:#e9e6dc!important;word-break:keep-all;margin:6px 0 22px!important}
+html body .dl-reveal-v2 .dl-reveal-msg b{display:block;font:400 34px/1.3 "Nanum Brush Script",cursive!important;color:#d9f921!important;margin:4px 0 2px}
+html body .dl-reveal-v2 .dl-reveal-msg b{font-size:min(58px,15vw)!important;line-height:1.15!important;margin:8px 0 10px!important;text-shadow:0 0 22px rgba(217,249,33,.35)}
+
+/* EP.05 선택 화면도 다른 에피소드 선택 화면과 같은 포맷: 배경 사진 + EP 제목 + 질문, 검은 패널 없음 */
+html body .dl-final-pick.dl-final-v3{background:transparent!important;border-radius:0!important;box-shadow:none!important;min-height:calc(100dvh - 60px);display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;padding:4px 16px 20px!important}
+html body .dl-final-v3 .dl-swipe-head{padding-top:0!important}
+html body .dl-final-v3 .dl-swipe-head h2 em{color:#d9f921!important;font-size:13px!important;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+html body .dl-final-v3 .dl-swipe-head h2 span{color:#fff!important;font-size:44px!important;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+html body .dl-final-v3 .dl-swipe-head p{color:#fff!important;font:400 19px/1.3 "Nanum Brush Script",cursive!important;text-shadow:0 2px 10px rgba(0,0,0,.45);margin-top:0!important}
+html body .dl-final-v3 .dl-fan{margin:10px -6px 6px!important}
+html body .dl-final-v3 .dl-fan-hint{color:#d9f921!important;text-shadow:0 1px 6px rgba(0,0,0,.5);margin:14px 0 0!important}
+html body .dl-final-v3 .dl-fan-card{flex-basis:33%!important;width:33%!important}
+html body .dl-final-v3 .dl-fan-0{margin-right:-1.5%!important;transform:rotate(-5deg) translateY(12px)!important}
+html body .dl-final-v3 .dl-fan-2{margin-left:-1.5%!important;transform:rotate(5deg) translateY(12px)!important}
+html body .dl-final-v3 .dl-fan-card.dl-on{transform:translateY(-8px) scale(1.07)!important}
+html body .dl-final-v3 .dl-fan{width:calc(100% + 20px)!important;margin:10px -10px 6px!important}
+html body .dl-final-v3 button[data-dl=exit]{width:auto!important;min-width:0!important;margin:12px auto 0!important;padding:9px 18px!important;font-size:13px!important;border-radius:999px!important;background:rgba(0,0,0,.25)!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important;align-self:center}
+
+/* 마이 멀티버스: 저장 버튼 옆에 전체 랭킹 */
+.pbm-actions{display:flex;gap:8px;justify-content:center;align-items:stretch;margin:16px auto 0;padding:0 4px}
+.pbm-actions .pbg-primary,.pbm-actions .pbg-more{margin:0!important;flex:1 1 0;justify-content:center;display:flex;align-items:center;gap:6px;padding:12px 10px!important;white-space:nowrap;font-size:14px!important}
+.pbm-actions .pbm-rankbtn{font-weight:800!important}
+.pb-home-v1 .pb-utility.pb-soon{opacity:.55;border-style:dashed!important;cursor:default}
+dialog.pb-card-modal{max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* 최종 선택 카드 더 크게: 가운데 큰 카드 + 양옆 카드가 살짝 겹쳐 뒤에 */
+html body .dl-final-v3 .dl-fan{width:calc(100% + 28px)!important;margin:6px -14px 0!important;align-items:center!important}
+html body .dl-final-v3 .dl-fan-card{flex:0 0 45%!important;width:45%!important;border-radius:16px!important}
+html body .dl-final-v3 .dl-fan-0{margin-right:-17%!important;transform:rotate(-7deg) translateY(18px) scale(.9)!important;z-index:1}
+html body .dl-final-v3 .dl-fan-2{margin-left:-17%!important;transform:rotate(7deg) translateY(18px) scale(.9)!important;z-index:1}
+html body .dl-final-v3 .dl-fan-1{z-index:2;transform:none!important}
+html body .dl-final-v3 .dl-fan-0 b{text-align:left!important;left:14px!important;right:auto!important}
+html body .dl-final-v3 .dl-fan-2 b{text-align:right!important;right:14px!important;left:auto!important}
+html body .dl-final-v3 .dl-fan-card b{font-size:min(30px,8vw)!important;bottom:12px!important}
+html body .dl-final-v3 .dl-fan-0.dl-on{transform:rotate(-4deg) translateY(4px) scale(.98)!important;z-index:3!important}
+html body .dl-final-v3 .dl-fan-2.dl-on{transform:rotate(4deg) translateY(4px) scale(.98)!important;z-index:3!important}
+html body .dl-final-v3 .dl-fan-1.dl-on{transform:translateY(-6px) scale(1.04)!important;z-index:3!important}
+
+/* 최종 선택: 스와이프 카드만큼 큰 카드를 옆으로 넘겨 보는 캐러셀 */
+html body .dl-final-v3 .dl-fan{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:calc(100% + 32px)!important;margin:4px -16px 0!important;padding:14px calc(50% - min(34vw,150px,(100dvh - 380px) * .375)) 18px!important;gap:14px;align-items:center!important;justify-content:flex-start!important}
+html body .dl-final-v3 .dl-fan::-webkit-scrollbar{display:none}
+html body .dl-final-v3 .dl-fan-card,html body .dl-final-v3 .dl-fan-0,html body .dl-final-v3 .dl-fan-1,html body .dl-final-v3 .dl-fan-2{flex:0 0 min(68vw,300px,(100dvh - 380px) * .75)!important;width:min(68vw,300px,(100dvh - 380px) * .75)!important;margin:0!important;transform:none!important;scroll-snap-align:center;border-radius:20px!important;z-index:1!important}
+html body .dl-final-v3 .dl-fan-card b,html body .dl-final-v3 .dl-fan-0 b,html body .dl-final-v3 .dl-fan-2 b{left:18px!important;right:18px!important;text-align:left!important;bottom:16px!important;font-size:min(40px,10vw)!important}
+html body .dl-final-v3 .dl-fan-card.dl-on{transform:none!important;box-shadow:0 0 0 4px #d9f921,0 0 30px rgba(217,249,33,.55),0 18px 34px -10px rgba(0,0,0,.7)!important}
+html body .dl-final-v3 .dl-fan-hint{margin-top:6px!important}
+/* 캐릭터 밸런스 */
+.pbc-head{text-align:center;margin:10px 0 18px}
+.pbc-head small{display:block;color:var(--lime);font-size:11px;letter-spacing:.16em;font-weight:700;margin-bottom:14px}
+.pbc-actor{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px}
+.pbc-ph{width:84px;height:84px;border-radius:50%;border:3px solid var(--lime);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.pbc-ph img{object-fit:cover!important}
+.pbc-actor span{font-size:14px;color:#e6f1ee}
+.pbc-actor b{font-size:17px;font-weight:900;color:#fff}
+.pbc-head h1{font-family:var(--pb-sans)!important;font-weight:900!important;font-size:clamp(22px,6.4vw,28px)!important;line-height:1.3!important;letter-spacing:-.03em!important;word-break:keep-all;padding:0 10px;margin:0;color:#fff}
+.pbc-duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:6px;margin:6px 0 14px}
+.pbc-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:210px;padding:18px 10px;border-radius:20px;border:0;font:inherit;text-align:center;cursor:pointer;transition:transform .25s,opacity .25s,box-shadow .25s;box-shadow:0 12px 26px -10px rgba(0,0,0,.45)}
+.pbc-a{background:#bef202;color:#123f42}
+.pbc-b{background:#f4f1e8;color:#123f42}
+.pbc-work{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(18,63,66,.1);word-break:keep-all;line-height:1.3}
+.pbc-name{font-family:var(--pb-sans);font-size:clamp(22px,6.4vw,28px);font-weight:900;letter-spacing:-.03em;line-height:1.15;word-break:keep-all}
+.pbc-line{font-size:12.5px;line-height:1.45;opacity:.8;word-break:keep-all}
+.pbc-vs{align-self:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#123f42;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:14px}
+.pbc-card.mine{transform:scale(1.03);box-shadow:0 0 0 3px #fff,0 0 28px rgba(190,242,2,.5)}
+.pbc-card.other{opacity:.5}
+.pbc-card:disabled{cursor:default;opacity:1}
+.pbc-card.other:disabled{opacity:.5}
+.pbc-pct{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-style:normal;background:#123f42;color:#fff;font-weight:900;font-size:17px;border-radius:999px;padding:3px 12px;border:2px solid #fff}
+.pbc-hint{text-align:center;color:var(--lime);font-weight:700;font-size:13px;margin:4px 0 0}
+.pbc-skip{display:block;margin:14px auto 0;background:none;border:0;color:rgba(255,255,255,.6);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.pbc-skip:empty{display:none}
+/* 캐릭터 사진이 있으면 카드 전체를 사진으로, 글씨는 아래쪽에 */
+.pbc-card.has-pic{justify-content:flex-end;min-height:0;aspect-ratio:3/4.3;padding:12px 10px 14px;color:#fff;overflow:hidden;background:#123f42}
+.pbc-card.has-pic .pbc-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.pbc-card.has-pic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(transparent,rgba(0,0,0,.78));z-index:0}
+.pbc-card.has-pic>*:not(.pbc-pic){position:relative;z-index:1}
+.pbc-card.has-pic .pbc-work{background:rgba(255,255,255,.22);color:#fff}
+.pbc-card.has-pic .pbc-line{opacity:.9}
+.pbc-card.has-pic .pbc-pct{position:absolute;z-index:2}
+.pbc-card.has-pic.pbc-a{box-shadow:0 0 0 3px #bef202,0 12px 26px -10px rgba(0,0,0,.45)}
+.pbc-card{justify-content:flex-start;padding-top:20px}
+.pbc-line{font-size:12px;line-height:1.5;text-align:center}
+/* 캐릭터 카드 v2: 사진 위, 아래에 작품명·이름·설명 */
+html body .pbc-duo{align-items:stretch;gap:5px}
+html body .pbc-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-height:0;padding:8px 8px 14px!important;border-radius:20px;aspect-ratio:auto}
+html body .pbc-photo{position:relative;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#0f3a3d;margin-bottom:10px}
+html body .pbc-photo img,html body .pbc-photo .pbc-ph-fill{position:absolute;inset:0;width:100%;height:100%}
+html body .pbc-photo img{object-fit:cover}
+html body .pbc-ph-fill img{object-fit:cover!important}
+html body .pbc-temp{position:absolute;left:6px;top:6px;font-style:normal;font-size:9.5px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 7px}
+html body .pbc-card .pbc-pct{position:absolute;top:auto;bottom:8px;left:50%;transform:translateX(-50%);z-index:2}
+html body .pbc-work{margin-bottom:6px}
+html body .pbc-name{margin-bottom:8px;font-size:clamp(21px,6vw,26px)}
+html body .pbc-line{margin:0;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;text-align:center;opacity:1}
+html body .pbc-line .pbc-trait{font-size:12.5px;font-weight:800}
+html body .pbc-line span{opacity:.75}
+/* 두 카드 같은 색으로 (한쪽만 튀지 않게), 고른 쪽만 라임 테두리 */
+html body .pbc-card.pbc-a,html body .pbc-card.pbc-b{background:#f4f1e8!important;color:#123f42}
+html body .pbc-card.mine{box-shadow:0 0 0 4px #bef202,0 0 28px rgba(190,242,2,.45)!important}
+
+/* card text wrap + footer */
+html body .pbc-line .pbc-trait,html body .pbc-line span,html body .pbc-name,html body .pbc-work{text-wrap:balance;word-break:keep-all}
+html body .pbc-line .pbc-trait{font-size:12px;letter-spacing:-.02em}
+html body .pbc-line span{font-size:11.5px;letter-spacing:-.02em}
+.pbc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 4px 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.pbc-foot small{color:var(--lime);font-size:10.5px;letter-spacing:.14em;font-weight:700;white-space:nowrap}
+.pbc-foot .pbc-skip{margin:0;white-space:nowrap}
+.pbc-foot:has(small:only-child){justify-content:center}
+/* footer pinned to screen bottom */
+html body section.pbc{display:flex;flex-direction:column;min-height:calc(100dvh - 52px)}
+html body .pbc-foot{margin-top:auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+html body .pbc-duo + .pbc-foot,html body .pbc-hint + .pbc-foot{margin-top:auto}

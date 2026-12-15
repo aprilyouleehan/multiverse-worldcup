@@ -31,7 +31,7 @@
 .dl-cinematic-v1.dl-scene {background:linear-gradient(180deg,rgba(12,12,10,.45),rgba(12,12,10,.02) 30%,rgba(12,12,10,.12) 47%,rgba(12,12,10,.75) 88%),var(--scene-image) center/cover no-repeat;min-height:calc(100dvh - 85px);justify-content:space-between;gap:10px;}
 .dl-scene .dl-scene-art {font-size:0;flex:1;min-height:180px;margin:0;}
 .dl-scene .dl-scene-pill {background:#e9d2a0;color:#222016;}
-.dl-scene h2 {text-shadow:0 2px 8px #000;font-family:Georgia,serif;}
+.dl-scene h2 {text-shadow:0 2px 8px #000;font-family:Pretendard,"Pretendard Variable","Apple SD Gothic Neo",sans-serif;}
 .dl-swipe-screen {background:var(--pb-art-swipe) center/cover no-repeat;}
 .dl-cinematic-v1.dl-summary {background:linear-gradient(0deg,#111113d9,#11111345),var(--pb-art-summary) center/cover no-repeat;}
 .dl-host-box {padding-left:84px;background-image:var(--pb-art-host);background-repeat:no-repeat;background-size:60px auto;background-position:12px center;}

@@ -916,3 +916,28 @@ body[data-delulu-phase="result"] main{padding:0!important;max-width:none!importa
 .dlm-kw div{justify-content:flex-start!important;gap:10px}.dlm-kw div span{font-size:11px!important;color:#6f6d66!important;letter-spacing:.05em}
 .pb-welcome-chat .pb-welcome-host{background-size:150% auto!important;background-position:50% 18%!important}
 .pb-welcome-lead{font-size:15px;color:#cfccc4;line-height:1.6;margin:-8px 0 22px}
+/* ===== EP.04 세 자리: 좌석 썸네일 + 교체 + 확정 ===== */
+.dl-seatrow{display:flex;align-items:center;gap:8px;justify-content:center;margin:2px auto 8px;position:relative;z-index:3}
+.dl-seat{position:relative;width:46px;height:46px;border-radius:50%;padding:0;border:2px solid #d9f921;background:#1b1c1f;overflow:hidden;flex:none}
+.dl-seat .dl-photo{width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;aspect-ratio:auto!important}
+.dl-seat .dl-photo img{width:100%;height:100%;object-fit:cover}
+.dl-seat .dl-photo .placeholder b,.dl-seat .dl-photo .placeholder span{font-size:9px}
+.dl-seat i{position:absolute;right:-1px;top:-1px;width:17px;height:17px;border-radius:50%;background:#111;color:#fff;font-style:normal;font-size:12px;line-height:16px;text-align:center;border:1px solid #555}
+.dl-seat-empty{border:1.5px dashed rgba(255,255,255,.4);background:rgba(0,0,0,.25);display:grid;place-items:center}
+.dl-seat-empty span{color:rgba(255,255,255,.55);font-size:14px;font-weight:700}
+.dl-seat-tip{margin:0 0 0 4px;font-size:11px;line-height:1.35;color:rgba(255,255,255,.75);max-width:120px;text-align:left}
+.dl-seat-go{margin-left:6px;border:0;border-radius:14px;background:#d9f921;color:#111;font-weight:800;font-size:12.5px;line-height:1.25;padding:8px 12px;box-shadow:0 0 18px rgba(217,249,33,.45);animation:dlSeatPulse 1.6s ease-in-out infinite}
+@keyframes dlSeatPulse{50%{box-shadow:0 0 4px rgba(217,249,33,.2)}}
+.dl-swap{position:fixed;inset:0;z-index:50;background:rgba(5,6,8,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.dl-swap-in{width:100%;max-width:520px;background:#141416;border-radius:24px 24px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;animation:dlSwapUp .25s ease-out}
+@keyframes dlSwapUp{from{transform:translateY(40px);opacity:0}}
+.dl-swap-in h3{margin:0 0 6px;color:#fff;font-size:19px;font-weight:800}
+.dl-swap-in p{margin:0 0 18px;color:#bdbbb4;font-size:14px}.dl-swap-in p b{color:#d9f921}
+.dl-swap-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dl-swap-list button{border:1px solid #2e2f34;background:#1b1c1f;border-radius:16px;padding:8px 8px 10px;color:#fff}
+.dl-swap-list .dl-photo{width:100%!important;aspect-ratio:3/4!important;height:auto!important;border-radius:10px!important;margin:0 0 8px!important;overflow:hidden}
+.dl-swap-list .dl-photo img{width:100%;height:100%;object-fit:cover}
+.dl-swap-list span{font-size:13px;font-weight:700}
+.dl-swap-list button:active{border-color:#ff6b6b}
+.dl-swap-x{margin-top:14px;width:100%;border:1px solid #33343a;background:none;color:#ddd;border-radius:14px;padding:14px;font-size:14px;font-weight:600}
+.dl-swipe-3 .dl-counter.dl-seats{display:none!important}

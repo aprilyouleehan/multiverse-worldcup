@@ -626,7 +626,8 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
       const act = b.dataset.dl;
       if (act === "yes") sfx("yes");
       if (act === "no") sfx("no");
-      if (act === "reviewpick" || act === "pick3" || act === "pick1") sfx("pick");
+      if (["reviewpick", "pick3", "pick1", "swapout", "confirm3"].includes(act)) sfx("pick");
+      if (act === "unseat" || act === "swapcancel") sfx("tick");
       if (["begin", "intro", "start", "enter"].includes(act)) sfx("soft");
       if (act === "report") sfx("win");
       if (["prev", "back", "pagenext", "pageprev", "exit", "card", "share", "restart"].includes(act)) sfx("tick");

@@ -13,6 +13,7 @@
   const rosterPhoto = (name) => { const p = (api().P || []).find((p) => (p.fullName || p.name) === name || p.name === name); return p ? api().candidatePhoto?.(p.id) : null; };
 
   function defaults() {
+    if (Array.isArray(window.PB_ROLE_DEFAULT) && window.PB_ROLE_DEFAULT.length) return JSON.parse(JSON.stringify(window.PB_ROLE_DEFAULT));
     const R = window.PB_ROLES || {}, PK = window.PB_ROLE_PICK || {}, D = window.PB_ROLE_DESC || {};
     return (window.PB_ROLE_ACTORS || []).map((name) => ({ name, chars: (PK[name] || []).map((c) => known(name, c, R, D)) }));
   }
@@ -28,7 +29,8 @@
     say("불러오는 중…");
     try {
       const l = await getDoc(doc(db, "roleConfig", "lineup"));
-      const a = l.exists() ? l.data()?.actors : null;
+      /* 캐스팅북 이전(30명 시절)에 저장된 명단은 무시하고 캐스팅북 기본 명단을 쓴다 */
+      const v = l.exists() ? l.data() : null, a = v && v.base === "cb1" ? v.actors : null;
       lineup = Array.isArray(a) && a.length ? JSON.parse(JSON.stringify(a)) : defaults();
       const qs = await getDocs(collection(db, "rolePhotos"));
       photos = {};
@@ -37,13 +39,13 @@
       /* 후보 사진 256장은 무거워서 화면을 먼저 띄운 뒤 뒤에서 불러온다 (배우 동그라미 사진용) */
       if (api().loadGallery) Promise.resolve(api().loadGallery()).then(() => ready && render()).catch(() => {});
       render();
-      say(Array.isArray(a) && a.length ? "저장된 명단을 불러왔어요." : "아직 저장된 명단이 없어 기본 명단(30명)을 보여드려요. 고친 뒤 [명단 저장]을 누르면 게임에 반영돼요.");
+      say(Array.isArray(a) && a.length ? "저장된 명단을 불러왔어요." : "아직 저장된 명단이 없어 기본 명단(캐스팅북 50명)을 보여드려요. 고친 뒤 [명단 저장]을 누르면 게임에 반영돼요.");
     } catch (e) { say("불러오기 실패: " + (e.code || e.message) + " · Firestore 규칙에 roleConfig, rolePhotos 허용이 필요해요."); }
   }
 
   function counts() {
     let c = 0, p = 0;
-    for (const a of lineup) for (const ch of a.chars) { c++; if (photos[a.name + "|" + ch.name]) p++; }
+    for (const a of lineup) for (const ch of a.chars) { c++; if (photos[a.name + "|" + ch.name] || ch.photo) p++; }
     return { c, p };
   }
 
@@ -59,7 +61,7 @@
         <b>배우 ${lineup.length}명 · 캐릭터 ${c}개 · 사진 ${p}/${c}</b>
         <span class="${dirty ? "ra-dirty" : "muted"}">${dirty ? "저장 안 한 변경이 있어요" : "명단 저장됨"}</span>
       </div>
-      <div class="actions ra-actions"><button class="primary" data-ra="save" ${dirty ? "" : "disabled"}>명단 저장</button><button data-ra="addActor">+ 배우 추가</button></div>
+      <div class="actions ra-actions"><button class="primary" data-ra="save" ${dirty ? "" : "disabled"}>명단 저장</button><button data-ra="addActor">+ 배우 추가</button><button class="quiet" data-ra="reset">캐스팅북 기본 명단으로 되돌리기</button></div>
       <p class="muted">캐릭터는 배우당 2개 이상이어야 게임에 나와요. 사진은 [사진 올리기] 하면 바로 저장되고, 명단(배우·캐릭터·설명)은 [명단 저장]을 눌러야 게임에 반영돼요.</p>
       <label>검색<input id="roleFilter" value="${esc(filter)}" placeholder="배우, 작품, 캐릭터"></label>
       <div class="ra-list">${list.map(({ a, ai }) => actorBlock(a, ai)).join("") || `<p class="muted">검색 결과가 없어요.</p>`}</div>
@@ -69,8 +71,8 @@
   }
 
   function actorBlock(a, ai) {
-    const n = a.chars.length, ph = a.chars.filter((x) => photos[a.name + "|" + x.name]).length;
-    const roster = inRoster(a.name), aph = roster ? rosterPhoto(a.name) : photos["actor|" + a.name];
+    const n = a.chars.length, ph = a.chars.filter((x) => photos[a.name + "|" + x.name] || x.photo).length;
+    const roster = inRoster(a.name), aph = (roster ? rosterPhoto(a.name) : photos["actor|" + a.name]) || (a.chars[0] && (photos[a.name + "|" + a.chars[0].name] || a.chars[0].photo));
     const sugg = (window.PB_ROLES?.[a.name] || []).filter((r) => !a.chars.some((x) => x.name === r[1]));
     return `<details class="adminrow ra-actor" ${open[a.name] ? "open" : ""} data-actor="${ai}">
       <summary><span class="ra-av">${aph ? `<img src="${esc(aph)}" alt="">` : ""}</span><b>${esc(a.name)}</b><span class="muted"> 캐릭터 ${n} · 사진 ${ph}/${n}${n < 2 ? " · ⚠ 2개 이상 필요" : ""}</span></summary>
@@ -87,7 +89,7 @@
   }
 
   function charCard(a, ai, c, ci) {
-    const k = a.name + "|" + c.name, url = photos[k];
+    const k = a.name + "|" + c.name, own = photos[k], url = own || c.photo;
     const g = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent([c.work, c.name, a.name].filter(Boolean).join(" "));
     return `<article class="ra-char" data-ai="${ai}" data-ci="${ci}">
       <div class="ra-pic">${url ? `<img src="${esc(url)}" alt="">` : `<span class="muted">사진 없음</span>`}</div>
@@ -95,12 +97,13 @@
         <label>작품<input data-f="work" value="${esc(c.work)}"></label>
         <label>캐릭터<input data-f="name" value="${esc(c.name)}"></label>
         <label>성격<input data-f="trait" value="${esc(c.trait)}" placeholder="예: 순하고 말수 적은 허당"></label>
-        <label>설명<textarea data-f="desc" rows="2" placeholder="안 본 사람을 위한 한 줄">${esc(c.desc)}</textarea></label>
+        <label>해시태그<input data-f="tags" value="${esc((c.tags || []).join(" "))}" placeholder="띄어쓰기로 구분"></label>
+        <label>설명<textarea data-f="desc" rows="3" placeholder="안 본 사람을 위한 한 줄">${esc(c.desc)}</textarea></label>
       </div>
       <div class="ra-btns">
         <a class="ra-search" href="${g}" target="_blank" rel="noopener">구글 이미지 검색 ↗</a>
         <button class="primary" data-ra="upload" data-ai="${ai}" data-ci="${ci}">${url ? "사진 바꾸기" : "사진 올리기"}</button>
-        ${url ? `<button data-ra="delPhoto" data-ai="${ai}" data-ci="${ci}">사진 삭제</button>` : ""}
+        ${own ? `<button data-ra="delPhoto" data-ai="${ai}" data-ci="${ci}">${c.photo ? "기본 사진으로" : "사진 삭제"}</button>` : ""}
         <button class="quiet" data-ra="delChar" data-ai="${ai}" data-ci="${ci}">캐릭터 빼기</button>
       </div>
     </article>`;
@@ -139,12 +142,16 @@
       const bad = lineup.filter((x) => x.chars.length < 2).map((x) => x.name);
       try {
         b.disabled = true; say("저장 중…");
-        const clean = lineup.map((x) => ({ name: x.name.trim(), chars: x.chars.filter((c) => c.name.trim()).map((c) => ({ work: c.work.trim(), name: c.name.trim(), trait: c.trait.trim(), desc: c.desc.trim() })) })).filter((x) => x.name);
-        await setDoc(doc(db, "roleConfig", "lineup"), { actors: clean, updatedAt: serverTimestamp() });
+        const clean = lineup.map((x) => ({ name: x.name.trim(), chars: x.chars.filter((c) => c.name.trim()).map((c) => ({ work: (c.work || "").trim(), name: c.name.trim(), trait: (c.trait || "").trim(), desc: (c.desc || "").trim(), tags: c.tags || [], ...(c.photo ? { photo: c.photo } : {}) })) })).filter((x) => x.name);
+        await setDoc(doc(db, "roleConfig", "lineup"), { base: "cb1", actors: clean, updatedAt: serverTimestamp() });
         dirty = false; render();
         say("명단 저장 완료 · 게임에 바로 반영돼요." + (bad.length ? ` (캐릭터가 2개 미만이라 게임에 안 나오는 배우: ${bad.join(", ")})` : ""));
       } catch (err) { b.disabled = false; say("저장 실패: " + (err.code || err.message)); }
       return;
+    }
+    if (act === "reset") {
+      if (!confirm("지금 화면의 명단을 캐스팅북 기본 명단(50명)으로 바꿀까요? [명단 저장]을 눌러야 게임에 반영돼요.")) return;
+      lineup = defaults(); dirty = true; render(); say("기본 명단을 불러왔어요. 확인 후 [명단 저장]을 눌러 주세요."); return;
     }
     if (act === "addActor") {
       const name = (prompt("추가할 배우 이름") || "").trim();
@@ -193,7 +200,7 @@
     if (t.matches("#roleAdmin .ra-char input, #roleAdmin .ra-char textarea")) {
       const card = t.closest(".ra-char"), a = lineup[+card.dataset.ai], c = a.chars[+card.dataset.ci], f = t.dataset.f;
       const before = c.name;
-      c[f] = t.value; mark();
+      c[f] = f === "tags" ? t.value.split(/\s+/).map((x) => x.replace(/^#/, "")).filter(Boolean) : t.value; mark();
       if (f === "name" && before && t.value.trim() && before !== t.value.trim()) {
         try { await movePhoto(a.name + "|" + before, a.name + "|" + t.value.trim()); } catch (err) { say("사진 이름 옮기기 실패: " + (err.code || err.message)); }
       }

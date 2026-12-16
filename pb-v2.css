@@ -801,4 +801,9 @@ html body section.pbc{display:flex;flex-direction:column;min-height:calc(100dvh 
 html body .pbc-foot{margin-top:auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 html body .pbc-duo + .pbc-foot,html body .pbc-hint + .pbc-foot{margin-top:auto}
 /* 아이폰 상단 상태바 흐림 피하기: 홈 전체를 살짝 아래로 */
-html body main:has(.pb-home-v1){padding-top:calc(env(safe-area-inset-top, 0px) + 26px)!important}
+body[data-screen="home"] header.pb-refined-v2{margin-top:22px!important}
+
+/* 캐스팅북 설명: 성격(굵게) · 설명 · 해시태그 */
+html body .pbc-line{display:flex;flex-direction:column;gap:4px}
+html body .pbc-line span{font-size:11px;line-height:1.45;opacity:.85}
+html body .pbc-line .pbc-tags{font-style:normal;font-size:10px;line-height:1.4;color:#5d7a6a;letter-spacing:-.02em;word-break:keep-all}

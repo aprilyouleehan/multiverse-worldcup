@@ -390,6 +390,7 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
   /* 배우 명단: 관리자 페이지에서 저장한 것(PB_ROLE_LINEUP)이 있으면 그것, 없으면 pb-roles.js 기본값 */
   const roleLineup = () => {
     if (Array.isArray(window.PB_ROLE_LINEUP) && window.PB_ROLE_LINEUP.length) return window.PB_ROLE_LINEUP;
+    if (Array.isArray(window.PB_ROLE_DEFAULT) && window.PB_ROLE_DEFAULT.length) return window.PB_ROLE_DEFAULT;
     const R = window.PB_ROLES || {}, PK = window.PB_ROLE_PICK || {}, D = window.PB_ROLE_DESC || {};
     return (window.PB_ROLE_ACTORS || []).map((name) => ({ name, chars: (PK[name] || []).map((c) => { const r = (R[name] || []).find((x) => x[1] === c) || ["", c, ""]; const d = D[name + "|" + c] || ["", r[2]]; return { work: r[0], name: c, trait: d[0], desc: d[1] }; }) }));
   };
@@ -440,9 +441,10 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     const voted = !!(r && r.mine), total = r ? r.a + r.b : 0, pa = total ? Math.round((r.a / total) * 100) : 50, pb = 100 - pa;
     const PH = window.PB_ROLE_PHOTOS || {};
     if (window.pbRolePhoto) for (const k of [m.name + "|" + A.name, m.name + "|" + B.name, "actor|" + m.name]) if (!(k in PH) && !(m.pid >= 0 && k.startsWith("actor|"))) { PH[k] = undefined; window.pbRolePhoto(k).then((u) => { if (u && view === "pg-role") render(); }); }
-    const pic = (c) => PH[m.name + "|" + c.name];
-    const actorPic = (cls) => m.pid >= 0 ? photo(m.pid, cls) : PH["actor|" + m.name] ? `<img class="${cls}" src="${PH["actor|" + m.name]}" alt="">` : `<span class="${cls}"></span>`;
-    const desc = (c) => (c.trait ? `<b class="pbc-trait">${esc(c.trait)}</b>` : "") + (c.desc ? `<span>${esc(c.desc)}</span>` : "");
+    const pic = (c) => PH[m.name + "|" + c.name] || c.photo;
+    const aPh = PH["actor|" + m.name] || pic(A) || pic(B);
+    const actorPic = (cls) => m.pid >= 0 ? photo(m.pid, cls) : aPh ? `<img class="${cls}" src="${aPh}" alt="">` : `<span class="${cls}"></span>`;
+    const desc = (c) => (c.trait ? `<b class="pbc-trait">${esc(c.trait)}</b>` : "") + (c.desc ? `<span>${esc(c.desc)}</span>` : "") + (c.tags && c.tags.length ? `<i class="pbc-tags">${c.tags.map((t) => "#" + esc(String(t).replace(/^#/, ""))).join(" ")}</i>` : "");
     const card = (c, side, pct) => `<button class="pbc-card pbc-${side} ${voted ? (r.mine === side ? "mine" : "other") : ""}" data-role="${side}" ${voted || !r ? "disabled" : ""}><div class="pbc-photo">${pic(c) ? `<img src="${pic(c)}" alt="">` : actorPic("pbc-ph-fill")}${pic(c) ? "" : `<i class="pbc-temp">사진 준비 중</i>`}${voted ? `<em class="pbc-pct">${pct}%</em>` : ""}</div><span class="pbc-work">${esc(c.work || "")}</span><b class="pbc-name">${esc(c.name)}</b><p class="pbc-line">${desc(c)}</p></button>`;
     return `<section class="pbg pbc"><div class="pbc-head"><div class="pbc-actor">${actorPic("pbc-ph")}<span><b>${esc(m.pid >= 0 ? nameOf(m.pid) : m.name)}</b>의 캐릭터 밸런스</span></div><h1>${esc(q)}</h1></div><div class="pbc-duo">${card(A, "a", pa)}<span class="pbc-vs">VS</span>${card(B, "b", pb)}</div>${
       voted

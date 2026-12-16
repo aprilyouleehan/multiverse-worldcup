@@ -269,29 +269,34 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
   };
   /* 날짜·질문 번호마다 서로 다른 두 사람 (같은 질문이라도 날이 바뀌면 보기도 바뀜, 약 650일간 같은 짝 반복 없음) */
   function dailyPair(key) {
-    const [day, n] = String(key).split("~");
-    const N = P.length,
-      total = (N * (N - 1)) / 2,
-      dayNum = Math.floor(Date.parse(day + "T00:00:00Z") / 864e5),
-      slot = dayNum * DAILY_Q.length + (+n || 0);
-    let idx = (((slot % total) + total) % total) * 7919 % total;
+    const N = P.length, total = (N * (N - 1)) / 2;
+    let idx = hashStr("pair|" + key) % total;
     let a = 0;
     while (idx >= N - 1 - a) { idx -= N - 1 - a; a++; }
     const b = a + 1 + idx;
-    return slot % 2 ? [b, a] : [a, b];
+    return hashStr("side|" + key) % 2 ? [b, a] : [a, b];
   }
   const daily = { day: null, res: null, busy: false, n: 0 };
+  /* 집계는 기다리지 않는다: 화면부터 띄우고, 서버 집계는 늦게 와도(최대 8초) 합쳐서 갱신 */
+  const localVote = (k) => { try { const v = localStorage.getItem(k); return v === "a" || v === "b" ? v : null; } catch (e) { return null; } };
+  const loadVotes = (key) => Promise.race([
+    Promise.resolve(window.pbDaily?.load(key)).then((r) => r || { a: 0, b: 0, mine: null, ok: false }),
+    new Promise((res) => setTimeout(() => res({ a: 0, b: 0, mine: null, ok: false, slow: true }), 8000)),
+  ]).catch(() => ({ a: 0, b: 0, mine: null, ok: false }));
+  const mergeVotes = (cur, r) => {
+    if (cur && cur.mine && !r.mine) { r.mine = cur.mine; r[cur.mine]++; }
+    return r;
+  };
   /* 오늘의 대결 + 추가 질문: 키 = 날짜(기본) 또는 날짜~N(추가 N번째) */
   async function dailyLoad(n) {
     daily.n = n || 0;
-    daily.day = today() + (daily.n ? "~" + daily.n : "");
-    daily.res = null;
-    const r = (await window.pbDaily?.load(daily.day)) || { a: 0, b: 0, mine: null, ok: false };
-    try {
-      const m = localStorage.getItem("pb-daily-" + daily.day);
-      if (!r.mine && (m === "a" || m === "b")) r.mine = m;
-    } catch (e) {}
-    daily.res = r;
+    const key = (daily.day = today() + (daily.n ? "~" + daily.n : ""));
+    daily.res = { a: 0, b: 0, mine: localVote("pb-daily-" + key), ok: true, pending: true };
+    if (view === "pg-daily") render();
+    const r = await loadVotes(key);
+    if (daily.day !== key) return;
+    if (!r.mine) r.mine = localVote("pb-daily-" + key);
+    daily.res = mergeVotes(daily.res, r);
     if (view === "pg-daily") render();
   }
   const DAILY_Q = [
@@ -345,12 +350,76 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     "단톡방에 실수로 고백 보냈다. 받는 사람은?",
     "10년 뒤에도 연락하고 있을 것 같은 사람",
     "오늘 퇴근 후 딱 한 잔, 누구랑?",
+    "첫눈 오는 날 고백받고 싶은 사람",
+    "벚꽃길에서 손 잡고 걷고 싶은 사람",
+    "노을 보면서 어깨에 기대고 싶은 사람",
+    "내 이름을 제일 다정하게 불러줄 것 같은 사람",
+    "내가 울 때 아무 말 없이 안아줄 사람",
+    "10주년 기념일을 같이 보내고 싶은 사람",
+    "비행기 옆자리에 앉았다. 설렘 폭발은?",
+    "카페에서 내 커피까지 계산해 둔 사람",
+    "내 손글씨 편지 받으면 감동받을 사람",
+    "별 보러 가자고 차 문 열어줄 것 같은 사람",
+    "결혼하면 아침밥 해줄 것 같은 사람",
+    "같이 늙어가는 상상이 되는 사람",
+    "헤어지는 길에 한 번 더 돌아볼 것 같은 사람",
+    '"오늘 예쁘다" 한마디에 하루 종일 웃게 될 사람',
+    "고백하다 혀 꼬여도 귀여울 사람",
+    "같이 길 잃어도 웃고 있을 사람",
+    "내 잠꼬대 듣고도 사랑해 줄 사람",
+    "소개팅 나갔는데 전남친 친구가 나왔다. 누구?",
+    "우리 엄마 잔소리 같이 들어줄 사람",
+    "노래방에서 탬버린 제일 열심히 칠 사람",
+    "데이트 중 내가 넘어졌다. 같이 넘어져 줄 사람",
+    "방귀 터도 끝까지 사랑해 줄 사람",
+    "회사 워크숍 장기자랑 파트너",
+    "썸 타다 카톡 오타로 들킬 것 같은 사람",
+    "놀이공원 귀신의 집에서 나보다 더 소리 지를 사람",
+    "치킨 마지막 한 조각 양보해 줄 사람",
+    "공포영화 보다 정전됐다. 옆에 있었으면 하는 사람",
+    "새벽 3시 엘리베이터가 멈췄다. 같이 갇힐 사람",
+    "좀비 사태 발생! 같이 도망칠 사람",
+    "폐가 체험, 손 꼭 잡아줄 사람",
+    "한밤중 낯선 발소리. 지켜줄 것 같은 사람",
+    "무서운 꿈 꾸고 전화하면 바로 받아줄 사람",
+    "캠핑 가서 텐트 밖 이상한 소리, 먼저 나가볼 사람",
+    "타임루프에 갇혔다. 매일 다시 만나고 싶은 사람",
+    "우산 하나에 어깨 닿았다. 심장 터질 사람",
+    "드라마 키스신 따라 해보고 싶은 사람",
+    "셔츠 단추 하나 풀었을 때 더 설렐 사람",
+    "젖은 머리로 문 열어주면 설렐 사람",
+    "백허그가 제일 잘 어울리는 사람",
+    "귓속말로 내 이름 불러줬으면 하는 사람",
+    "같이 커플 잠옷 입고 싶은 사람",
+    "눈 마주치면 먼저 피할 것 같은 사람",
+    "내 전남친 앞에서 손 잡아줄 사람",
+    "질투하면 제일 귀여울 사람",
+    "싸우고 나서 꽃 들고 찾아올 사람",
+    "내 편 안 들어주면 서운할 사람",
+    "화났을 때 무표정이 제일 무서울 사람",
+    "내 생일 까먹으면 제일 용서 안 될 사람",
+    "읽씹하면 제일 애탈 사람",
+    "다른 이성이랑 웃고 있으면 질투 폭발할 사람",
+    "전 연인과 우연히 재회했다. 누구?",
+    "계약 결혼 제안이 왔다. 수락할 사람",
+    "같은 회사 비밀 사내연애 하고 싶은 사람",
+    "우리 집 옆집으로 이사 왔다. 누구?",
+    "맞선 자리에 나왔다. 바로 결혼할 사람",
+    "내 경호원이 되어줄 사람",
+    "100일 동안 같이 살아야 한다면?",
+    "소원 하나 들어주는 지니로 나타났다. 누구?",
+    "10년 만에 동창회에서 만났다. 설렐 사람",
+    "내 첫사랑 역할로 다시 만나고 싶은 사람",
+    "드라마 속 남주가 된다면 누가 어울릴까",
+    "나만 아는 단골 가게 사장님이라면?",
   ];
+  const hashStr = (str) => { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  /* 질문: 날마다 섞인 순서로 하나씩, 다 돌면 다시 처음부터 (무제한) */
   function dailyQuestion(key) {
     const [day, n] = String(key).split("~");
-    let h = 7;
-    for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    return DAILY_Q[(h + (+n || 0) * 17) % DAILY_Q.length];
+    const L = DAILY_Q.length, k = +n || 0, round = Math.floor(k / L);
+    const order = shuffled(L, day + "|" + round);
+    return DAILY_Q[order[k % L]];
   }
   function dailyPage() {
     const day = daily.day || today(),
@@ -364,27 +433,56 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
       pa = total ? Math.round((r.a / total) * 100) : 50,
       pb = 100 - pa;
     const card = (id, side, pct) =>
-      `<button class="pbd-card ${voted ? (r.mine === side ? "mine" : "other") : ""}" data-daily="${side}" ${voted ? "disabled" : ""}>${photo(id, "pbd-ph")}<b>${nameOf(id)}</b><small>${esc(P[id].keyword || P[id].cat || "")}</small>${voted ? `<em>${pct}%</em>` : ""}</button>`;
+      `<button class="pbd-card ${voted ? (r.mine === side ? "mine" : "other") : ""}" data-daily="${side}" ${voted ? "disabled" : ""}>${photo(id, "pbd-ph")}<b>${nameOf(id)}</b><small>${esc(P[id].keyword || P[id].cat || "")}</small>${voted && !r.pending ? `<em>${pct}%</em>` : ""}</button>`;
     return `<section class="pbg pbd">${head}<div class="pbd-duo">${card(a, "a", pa)}<span class="pbd-vs">VS</span>${card(b, "b", pb)}</div>${
-      voted ? `<div class="pbd-bar"><i style="width:${pa}%"></i></div><p class="pbd-count">${total ? `총 ${total}명 투표` : "첫 번째 투표예요"}${r.ok ? "" : " · 집계 연결 확인 필요"}</p><button class="pbd-next" data-daily-next>다른 질문 해보기 →</button>` : ""
+      voted ? `<div class="pbd-bar"><i style="width:${r.pending ? 50 : pa}%"></i></div><p class="pbd-count">${r.pending ? "집계 불러오는 중…" : total ? `총 ${total}명 투표` : "첫 번째 투표예요"}${r.ok || r.pending ? "" : r.slow ? " · 집계가 늦어지고 있어요" : " · 집계 연결 확인 필요"}</p><button class="pbd-next" data-daily-next>다른 질문 해보기 →</button>` : ""
     }<p class="pbg-note">매일 자정, 새로운 질문으로 바뀌어요${window.PB_PREVIEW ? " · 시제품 예시 데이터" : ""}</p></section>`;
   }
 
 
   /* ---------- 캐릭터 밸런스: 같은 배우가 연기한 두 캐릭터 중 하나 고르기 ---------- */
+  /* 캐릭터 밸런스 질문: 술자리 논쟁용 (그린플래그·레드플래그 반반) */
   const ROLE_Q = [
-    "둘 중 한 명과만 연애할 수 있다면?",
-    "평생 같이 살아야 한다면 누구?",
-    "오늘 밤 데이트 신청이 온다면?",
-    "퇴근길에 데리러 왔으면 하는 쪽은?",
-    "같이 여행 떠나고 싶은 쪽은?",
-    "심쿵 지수가 더 높은 쪽은?",
-    "결혼식장에 같이 입장할 사람은?",
-    "싸워도 먼저 사과해 줄 것 같은 쪽은?",
-    "내 남사친이었으면 하는 쪽은?",
-    "새벽 2시에 전화해도 받아줄 쪽은?",
-    "엄마한테 소개하고 싶은 쪽은?",
-    "첫사랑으로 남았으면 하는 쪽은?",
+    "결혼해도 연애하는 것 같을 인물은?",
+    "다시 태어나도 만나고 싶은 인물은?",
+    "명절에 처가 와서 사랑받을 인물은?",
+    "친구들 앞에서 자랑하고 싶은 인물은?",
+    "우리 엄마가 더 좋아할 인물은?",
+    "돈 관리 맡겨도 든든한 인물은?",
+    "육아는 이 인물이 더 잘한다",
+    "이혼 위기 와도 끝까지 붙잡을 인물은?",
+    "아플 때 밤새 간호해 줄 인물은?",
+    "기념일 이벤트 끝판왕은 누구?",
+    "싸워도 먼저 사과할 인물은?",
+    "10년 뒤에 더 멋있을 인물은?",
+    "내 꿈을 제일 응원해 줄 인물은?",
+    "연애 세포 깨워줄 인물은?",
+    "프러포즈 받으면 바로 YES 할 인물은?",
+    "같이 늙어가고 싶은 인물은?",
+    "집들이에 데려가면 인기 폭발할 인물은?",
+    "내 편 확실하게 들어줄 인물은?",
+    "설렘 유효기간이 더 긴 인물은?",
+    "결혼식 축사 감동 폭발할 인물은?",
+    "연애는 좋은데 결혼은 말리고 싶은 인물은?",
+    "친구가 사귄다면 뜯어말릴 인물은?",
+    "바람피울 확률이 더 높은 인물은?",
+    "시어머니 편 들 것 같은 인물은?",
+    "내 월급 맡기면 안 될 인물은?",
+    "7년 연애하면 먼저 질릴 인물은?",
+    "술 마시면 진상 될 것 같은 인물은?",
+    "질투로 사고 칠 것 같은 인물은?",
+    "여사친이 더 많을 것 같은 인물은?",
+    "내가 먼저 차일 것 같은 인물은?",
+    "카톡 답장 느려서 속 터질 인물은?",
+    "이별 후 SNS로 저격할 것 같은 인물은?",
+    "생일 선물 센스 꽝일 것 같은 인물은?",
+    "데리고 살기 더 힘든 인물은?",
+    "썸까지만 타고 싶은 인물은?",
+    "싸우면 3일 동안 연락 안 할 인물은?",
+    "남이 보면 부럽고 내가 사귀면 힘든 인물은?",
+    "전남친으로 만나면 더 괴로울 인물은?",
+    "사귀는 거 비밀로 하고 싶은 인물은?",
+    "헤어지자 하면 끝까지 매달릴 인물은?",
   ];
   let ROLE_LIST = null;
   /* 배우 명단: 관리자 페이지에서 저장한 것(PB_ROLE_LINEUP)이 있으면 그것, 없으면 pb-roles.js 기본값 */
@@ -410,55 +508,83 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     for (let k = 1; k < out.length; k++) if (out[k].name === out[k - 1].name) { const m = out.findIndex((x, t) => t > k && x.name !== out[k - 1].name); if (m > 0) [out[k], out[m]] = [out[m], out[k]]; }
     return (ROLE_LIST = out);
   };
-  const role = { pos: 0, key: null, res: null, busy: false, synced: false };
+  const role = { n: 0, cur: null, key: null, res: null, busy: false, synced: false };
   const roleKey = (m) => ["role", m.name, m.A.name, m.B.name].join("~").replace(/[\/]/g, "_");
-  const roleSeen = (m) => { try { return !!localStorage.getItem("pb-" + roleKey(m)); } catch (e) { return false; } };
-  async function roleLoad(pos) {
-    if (!role.synced && window.pbRoleData) { role.synced = true; try { if (await window.pbRoleData()) ROLE_LIST = null; } catch (e) {} }
+  const mix = (h) => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+  const shuffled = (len, seed) => { const arr = Array.from({ length: len }, (_, i) => i); let h = hashStr(seed); for (let i = len - 1; i > 0; i--) { h = mix(h + i); const j = h % (i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  /* 무제한: n번째 판 = (섞인 순서의 대결) + (섞인 순서의 질문). 한 바퀴 돌면 새로 섞어서 계속 */
+  function roleAt(n) {
     const L = roleList();
-    if (!L.length) return;
-    if (pos == null) { try { pos = +localStorage.getItem("pb-role-pos") || 0; } catch (e) { pos = 0; } }
-    pos = ((pos % L.length) + L.length) % L.length;
-    for (let k = 0; k < L.length && roleSeen(L[pos]) && pos !== role.pos; k++) pos = (pos + 1) % L.length;
-    role.pos = pos;
-    try { localStorage.setItem("pb-role-pos", pos); } catch (e) {}
-    const m = L[pos];
-    role.key = roleKey(m);
-    role.res = null;
+    const order = shuffled(L.length, "role" + Math.floor(n / L.length));
+    for (let k = 1; k < order.length; k++) if (L[order[k]].name === L[order[k - 1]].name && k + 1 < order.length) [order[k], order[k + 1]] = [order[k + 1], order[k]];
+    const qo = shuffled(ROLE_Q.length, "q" + Math.floor(n / ROLE_Q.length));
+    const qi = qo[n % ROLE_Q.length];
+    const m = L[order[n % L.length]];
+    return { m, q: ROLE_Q[qi], key: roleKey(m) + "~q" + qi };
+  }
+  async function roleLoad(n) {
+    if (!role.synced && window.pbRoleData) {
+      role.synced = true;
+      Promise.resolve(window.pbRoleData()).then((ch) => { if (ch) { ROLE_LIST = null; if (view === "pg-role" && role.n != null) { role.cur = roleAt(role.n); render(); } } }).catch(() => {});
+    }
+    if (!roleList().length) return;
+    if (n == null) { try { n = +localStorage.getItem("pb-role-n") || 0; } catch (e) { n = 0; } }
+    for (let k = 0; k < 300 && localVote("pb-" + roleAt(n).key); k++) n++;
+    role.n = n;
+    try { localStorage.setItem("pb-role-n", n); } catch (e) {}
+    role.cur = roleAt(n);
+    const key = (role.key = role.cur.key);
+    role.res = { a: 0, b: 0, mine: localVote("pb-" + key), ok: true, pending: true };
     if (view === "pg-role") render();
-    const r = (await window.pbDaily?.load(role.key)) || { a: 0, b: 0, mine: null, ok: false };
-    try { const v = localStorage.getItem("pb-" + role.key); if (!r.mine && (v === "a" || v === "b")) r.mine = v; } catch (e) {}
-    if (role.key !== roleKey(m)) return;
-    role.res = r;
+    const r = await loadVotes(key);
+    if (role.key !== key) return;
+    if (!r.mine) r.mine = localVote("pb-" + key);
+    role.res = mergeVotes(role.res, r);
     if (view === "pg-role") render();
   }
   function rolePage() {
     const L = roleList();
     if (!L.length) return `<section class="pbg pbc"><p class="pbg-empty">캐릭터 자료를 불러오지 못했어요.</p></section>`;
-    const m = L[role.pos], A = m.A, B = m.B, r = role.res;
-    let qh = 0; for (const ch of roleKey(m)) qh = (qh * 31 + ch.charCodeAt(0)) >>> 0;
-    const q = ROLE_Q[qh % ROLE_Q.length];
+    const cur = role.cur || roleAt(role.n || 0), m = cur.m, A = m.A, B = m.B, r = role.res;
+    const q = cur.q;
     const voted = !!(r && r.mine), total = r ? r.a + r.b : 0, pa = total ? Math.round((r.a / total) * 100) : 50, pb = 100 - pa;
     const PH = window.PB_ROLE_PHOTOS || {};
     if (window.pbRolePhoto) for (const k of [m.name + "|" + A.name, m.name + "|" + B.name, "actor|" + m.name]) if (!(k in PH) && !(m.pid >= 0 && k.startsWith("actor|"))) { PH[k] = undefined; window.pbRolePhoto(k).then((u) => { if (u && view === "pg-role") render(); }); }
     const pic = (c) => PH[m.name + "|" + c.name] || c.photo;
     const aPh = PH["actor|" + m.name] || pic(A) || pic(B);
     const actorPic = (cls) => m.pid >= 0 ? photo(m.pid, cls) : aPh ? `<img class="${cls}" src="${aPh}" alt="">` : `<span class="${cls}"></span>`;
-    const desc = (c) => (c.trait ? `<b class="pbc-trait">${esc(c.trait)}</b>` : "") + (c.desc ? `<span>${esc(c.desc)}</span>` : "") + (c.tags && c.tags.length ? `<i class="pbc-tags">${c.tags.map((t) => "#" + esc(String(t).replace(/^#/, ""))).join(" ")}</i>` : "");
-    const card = (c, side, pct) => `<button class="pbc-card pbc-${side} ${voted ? (r.mine === side ? "mine" : "other") : ""}" data-role="${side}" ${voted || !r ? "disabled" : ""}><div class="pbc-photo">${pic(c) ? `<img src="${pic(c)}" alt="">` : actorPic("pbc-ph-fill")}${pic(c) ? "" : `<i class="pbc-temp">사진 준비 중</i>`}${voted ? `<em class="pbc-pct">${pct}%</em>` : ""}</div><span class="pbc-work">${esc(c.work || "")}</span><b class="pbc-name">${esc(c.name)}</b><p class="pbc-line">${desc(c)}</p></button>`;
+    const desc = (c) => (c.trait ? `<b class="pbc-trait">${esc(c.trait)}</b>` : "") + (c.desc ? `<span class="pbc-desc">${String(c.desc).split(/(?<=\.)\s+/).map((x) => `<span>${esc(x)}</span>`).join("")}</span>` : "") + (c.tags && c.tags.length ? `<i class="pbc-tags">${c.tags.map((t) => `<span>#${esc(String(t).replace(/^#/, ""))}</span>`).join(" ")}</i>` : "");
+    const card = (c, side, pct) => `<button class="pbc-card pbc-${side} ${voted ? (r.mine === side ? "mine" : "other") : ""}" data-role="${side}" ${voted || !r ? "disabled" : ""}><div class="pbc-photo">${pic(c) ? `<img src="${pic(c)}" alt="">` : actorPic("pbc-ph-fill")}${pic(c) ? "" : `<i class="pbc-temp">사진 준비 중</i>`}${voted && !r.pending ? `<em class="pbc-pct">${pct}%</em>` : ""}</div><span class="pbc-work">${esc(c.work || "")}</span><b class="pbc-name">${esc(c.name)}</b><p class="pbc-line">${desc(c)}</p></button>`;
     return `<section class="pbg pbc"><div class="pbc-head"><div class="pbc-actor">${actorPic("pbc-ph")}<span><b>${esc(m.pid >= 0 ? nameOf(m.pid) : m.name)}</b>의 캐릭터 밸런스</span></div><h1>${esc(q)}</h1></div><div class="pbc-duo">${card(A, "a", pa)}<span class="pbc-vs">VS</span>${card(B, "b", pb)}</div>${
       voted
-        ? `<div class="pbd-bar pbc-bar"><i style="width:${pa}%"></i></div><p class="pbd-count">${total ? `총 ${total}명 투표` : "첫 번째 투표예요"}${r.ok ? "" : " · 집계 연결 확인 필요"}</p><button class="pbd-next" data-role-next>다음 대결 →</button>`
+        ? `<div class="pbd-bar pbc-bar"><i style="width:${r.pending ? 50 : pa}%"></i></div><p class="pbd-count">${r.pending ? "집계 불러오는 중…" : total ? `총 ${total}명 투표` : "첫 번째 투표예요"}${r.ok || r.pending ? "" : r.slow ? " · 집계가 늦어지고 있어요" : " · 집계 연결 확인 필요"}</p><button class="pbd-next" data-role-next>다음 대결 →</button>`
         : `${r ? "" : `<p class="pbc-hint">불러오는 중…</p>`}`
-    }<div class="pbc-foot"><small>CHARACTER MATCH · ${role.pos + 1} / ${L.length}</small>${voted ? "" : `<button class="pbc-skip" data-role-next>다른 대결 보기</button>`}</div></section>`;
+    }<div class="pbc-foot"><small>CHARACTER MATCH #${(role.n || 0) + 1}</small>${voted ? "" : `<button class="pbc-skip" data-role-next>다른 대결 보기</button>`}</div></section>`;
   }
 
   /* ---------- 효과음 (기본 꺼짐, 우측 상단 스피커 아이콘) ---------- */
   const SFX = { pick: "pick_heart", round: "round_marimba", final: "final_heartbeat", win: "win_fanfare", yes: "yes_harp3", no: "no_pluckdown", ep: "ep_kalimba", reveal: "reveal_fanfare", vote: "vote_bloop" };
+  Object.assign(SFX, { tick: "pick_tick", soft: "ep_softbell" });
   const sfx = (k) => {
     if (pref?.sound && window.pbSound) window.pbSound.play(SFX[k]);
   };
   window.pbSfx = sfx;
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-pb],[data-pb-start],[data-pb-resume],[data-role-next],[data-daily-next]")) sfx("tick"); }, true);
+  /* DELULU 최종 공개: 승자 사진을 화면 전체 배경(흐리게)으로 + 효과음 */
+  (function () {
+    let lastWin = null;
+    const fire = () => {
+      const sec = document.querySelector(".dl-reveal-v2");
+      if (!sec) { lastWin = null; document.body.style.removeProperty("--rev-bg"); document.body.style.removeProperty("--rev-on"); return; }
+      const img = sec.querySelector(".dl-reveal-card img");
+      if (img && img.src) { document.body.style.setProperty("--rev-bg", `url("${img.src}")`); document.body.style.setProperty("--rev-on", "1"); }
+      const key = sec.querySelector(".dl-reveal-card h2")?.textContent || "x";
+      if (lastWin === key) return;
+      lastWin = key;
+    };
+    new MutationObserver(() => requestAnimationFrame(fire)).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  })();
+
   beep = () => sfx("pick");
   const sndBtn = document.getElementById("pbSound");
   const sndIcon = () => {
@@ -500,6 +626,10 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
       const act = b.dataset.dl;
       if (act === "yes") sfx("yes");
       if (act === "no") sfx("no");
+      if (act === "reviewpick" || act === "pick3" || act === "pick1") sfx("pick");
+      if (["begin", "intro", "start", "enter"].includes(act)) sfx("soft");
+      if (act === "report") sfx("win");
+      if (["prev", "back", "pagenext", "pageprev", "exit", "card", "share", "restart"].includes(act)) sfx("tick");
       dlPhase = dlPeek();
       setTimeout(() => {
         const now = dlPeek();
@@ -560,7 +690,7 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     if (view === "home") {
       const h = app.querySelector(".pb-home-v1");
       if (h && !h.querySelector(".pb-home-links"))
-        h.insertAdjacentHTML("beforeend", '<div class="pb-home-links"><button data-home-link="nick">닉네임 변경</button></div>');
+        h.insertAdjacentHTML("beforeend", '<div class="pb-home-links"><button data-home-link="nick">이름 설정하기</button></div>');
     }
     if (view === "play" && game) app.querySelector(".pbplay")?.classList.toggle("pbp-final", current().size === 2);
   };
@@ -584,7 +714,8 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
         render();
         window.scrollTo(0, 0);
       } else if (b.hasAttribute("data-role-next")) {
-        roleLoad(role.pos + 1).then(() => window.scrollTo(0, 0));
+        roleLoad((role.n || 0) + 1).then(() => window.scrollTo(0, 0));
+        window.scrollTo(0, 0);
       } else if (b.dataset.role && !role.busy && role.res && !role.res.mine) {
         const side = b.dataset.role;
         role.busy = true;
@@ -597,15 +728,10 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
           .catch(() => pbNotice("투표가 서버에 저장되지 않았어요. 잠시 후 다시 시도해 주세요."))
           .finally(() => (role.busy = false));
       } else if (b.hasAttribute("data-daily-next")) {
-        let n = daily.n || 0;
-        for (let k = 0; k < DAILY_Q.length; k++) {
-          n = (n + 1) % DAILY_Q.length;
-          let seen = null;
-          try { seen = localStorage.getItem("pb-daily-" + today() + (n ? "~" + n : "")); } catch (e) {}
-          if (!seen) break;
-        }
+        let n = (daily.n || 0) + 1;
+        for (let k = 0; k < 300 && localVote("pb-daily-" + today() + "~" + n); k++) n++;
         dailyLoad(n).then(() => window.scrollTo(0, 0));
-        render();
+        window.scrollTo(0, 0);
       } else if (b.dataset.daily && !daily.busy && daily.res && !daily.res.mine) {
         const side = b.dataset.daily;
         daily.busy = true;

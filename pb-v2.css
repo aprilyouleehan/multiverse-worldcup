@@ -941,3 +941,6 @@ body[data-delulu-phase="result"] main{padding:0!important;max-width:none!importa
 .dl-swap-list button:active{border-color:#ff6b6b}
 .dl-swap-x{margin-top:14px;width:100%;border:1px solid #33343a;background:none;color:#ddd;border-radius:14px;padding:14px;font-size:14px;font-weight:600}
 .dl-swipe-3 .dl-counter.dl-seats{display:none!important}
+/* 캐릭터 밸런스 배우 프로필: 공용 사진이 늦거나 실패하면 캐릭터 사진으로 대신 */
+.pbc .pbc-ph-fb{background-size:cover!important;background-position:50% 25%!important}
+.pbc .pbc-ph-fb .placeholder{opacity:0!important}

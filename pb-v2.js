@@ -425,6 +425,7 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     const day = daily.day || today(),
       [a, b] = dailyPair(day),
       r = daily.res,
+      _pf = setTimeout(() => { for (let k = 1; k <= 2; k++) { const [x, y] = dailyPair(today() + "~" + ((daily.n || 0) + k)); window.pbPrefetchPhoto?.(x); window.pbPrefetchPhoto?.(y); } }, 400),
       d = new Date(day.split("~")[0] + "T00:00:00");
     const head = `<div class="pbg-head pbd-head"><small>${daily.n ? "BONUS MATCH #" + daily.n : "TODAY'S MATCH"} · ${d.getMonth() + 1}.${d.getDate()}</small><h1>${((q) => { const w = q.split(" "); if (w.length < 2) return esc(q); let best = 1, diff = 1e9; for (let i = 1; i < w.length; i++) { const d = Math.abs(w.slice(0, i).join(" ").length - w.slice(i).join(" ").length) + (w[i - 1].length < 2 ? 6 : 0); if (d < diff) { diff = d; best = i; } } const l1 = w.slice(0, best).join(" "), l2 = w.slice(best).join(" "), n = Math.max(l1.length, l2.length); return `<span style="font-size:min(${Math.min(54, Math.floor(345 / n))}px,${Math.min(13.5, (88 / n).toFixed(2))}vw)"><span>${esc(l1)}</span><br><em>${esc(l2)}</em></span>`; })(dailyQuestion(day))}</h1></div>`;
     if (!r) return `<section class="pbg pbd">${head}<p class="pbg-empty">불러오는 중…</p></section>`;
@@ -546,13 +547,14 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     const L = roleList();
     if (!L.length) return `<section class="pbg pbc"><p class="pbg-empty">캐릭터 자료를 불러오지 못했어요.</p></section>`;
     const cur = role.cur || roleAt(role.n || 0), m = cur.m, A = m.A, B = m.B, r = role.res;
+    setTimeout(() => { for (let k = 1; k <= 3; k++) { try { window.pbPrefetchPhoto?.(roleAt((role.n || 0) + k).m.pid); } catch (e) {} } }, 400);
     const q = cur.q;
     const voted = !!(r && r.mine), total = r ? r.a + r.b : 0, pa = total ? Math.round((r.a / total) * 100) : 50, pb = 100 - pa;
     const PH = window.PB_ROLE_PHOTOS || {};
     if (window.pbRolePhoto) for (const k of [m.name + "|" + A.name, m.name + "|" + B.name, "actor|" + m.name]) if (!(k in PH) && !(m.pid >= 0 && k.startsWith("actor|"))) { PH[k] = undefined; window.pbRolePhoto(k).then((u) => { if (u && view === "pg-role") render(); }); }
     const pic = (c) => PH[m.name + "|" + c.name] || c.photo;
     const aPh = PH["actor|" + m.name] || pic(A) || pic(B);
-    const actorPic = (cls) => m.pid >= 0 ? photo(m.pid, cls) : aPh ? `<img class="${cls}" src="${aPh}" alt="">` : `<span class="${cls}"></span>`;
+    const actorPic = (cls) => m.pid >= 0 ? (aPh ? photo(m.pid, cls + " pbc-ph-fb").replace(' data-photo=', ` style="background-image:url('${aPh}')" data-photo=`) : photo(m.pid, cls)) : aPh ? `<img class="${cls}" src="${aPh}" alt="">` : `<span class="${cls}"></span>`;
     const desc = (c) => (c.trait ? `<b class="pbc-trait">${esc(c.trait)}</b>` : "") + (c.desc ? `<span class="pbc-desc">${String(c.desc).split(/(?<=\.)\s+/).map((x) => `<span>${esc(x)}</span>`).join("")}</span>` : "") + (c.tags && c.tags.length ? `<i class="pbc-tags">${c.tags.map((t) => `<span>#${esc(String(t).replace(/^#/, ""))}</span>`).join(" ")}</i>` : "");
     const card = (c, side, pct) => `<button class="pbc-card pbc-${side} ${voted ? (r.mine === side ? "mine" : "other") : ""}" data-role="${side}" ${voted || !r ? "disabled" : ""}><div class="pbc-photo">${pic(c) ? `<img src="${pic(c)}" alt="">` : actorPic("pbc-ph-fill")}${pic(c) ? "" : `<i class="pbc-temp">사진 준비 중</i>`}${voted && !r.pending ? `<em class="pbc-pct">${pct}%</em>` : ""}</div><span class="pbc-work">${esc(c.work || "")}</span><b class="pbc-name">${esc(c.name)}</b><p class="pbc-line">${desc(c)}</p></button>`;
     return `<section class="pbg pbc"><div class="pbc-head"><div class="pbc-actor">${actorPic("pbc-ph")}<span><b>${esc(m.pid >= 0 ? nameOf(m.pid) : m.name)}</b>의 캐릭터 밸런스</span></div><h1>${esc(q)}</h1></div><div class="pbc-duo">${card(A, "a", pa)}<span class="pbc-vs">VS</span>${card(B, "b", pb)}</div>${

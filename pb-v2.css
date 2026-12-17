@@ -944,3 +944,78 @@ body[data-delulu-phase="result"] main{padding:0!important;max-width:none!importa
 /* 캐릭터 밸런스 배우 프로필: 공용 사진이 늦거나 실패하면 캐릭터 사진으로 대신 */
 .pbc .pbc-ph-fb{background-size:cover!important;background-position:50% 25%!important}
 .pbc .pbc-ph-fb .placeholder{opacity:0!important}
+/* ===== 나의 북두칠성 (2026-12-17) ===== */
+body[data-screen="pg-star"]{background:#0b0d1c url(./pb-star-bg.webp) center top/cover no-repeat fixed!important;overflow:hidden;height:100dvh}
+html:has(body[data-screen="pg-star"]){background:#0b0d1c!important;overflow:hidden}
+body[data-screen="pg-star"] header{background:transparent!important;border-bottom:0!important}
+body[data-screen="pg-star"] main{padding:0!important;max-width:none!important}
+.pbs{max-width:520px;margin:0 auto;height:calc(100dvh - 60px);display:flex;flex-direction:column;color:#f3f1ea;font-family:Pretendard,"Pretendard Variable",sans-serif}
+.pbs-hd{text-align:center;padding:2px 16px 0;flex:none}
+.pbs-hd small{font-size:10px;letter-spacing:.34em;color:#d9f921}
+.pbs-hd h1{font-family:"Nanum Brush Script",cursive;font-weight:400;font-size:40px;line-height:1.1;margin:2px 0 0;color:#fff}
+.pbs-hd p{font-size:12px;color:#b9b8c9;margin:2px 0 0}
+.pbs-map{position:relative;flex:1 1 auto;min-height:330px;margin:10px 18px 0}
+.pbs-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pbs-map line{stroke:#d9f921;stroke-opacity:.5;stroke-width:1.2;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.pbs-slot{position:absolute;width:104px;transform:translate(-50%,-50%);text-align:center;background:none;border:0;padding:0;color:inherit;font:inherit}
+.pbs-ph{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;margin:0 auto;font-style:normal;font-size:22px;color:rgba(255,255,255,.5);border:1.5px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.05) center 25%/cover no-repeat}
+.pbs-slot.on .pbs-ph{border:2px solid #d9f921;box-shadow:0 0 18px rgba(217,249,33,.35);background-color:#1a1c30}
+.pbs-slot.tgt .pbs-ph{border:2px solid #fff;box-shadow:0 0 0 5px rgba(217,249,33,.22),0 0 22px rgba(217,249,33,.55)}
+.pbs-slot b{display:block;font-size:13px;font-weight:800;margin-top:5px;text-shadow:0 1px 6px #000}
+.pbs-slot span{display:block;font-size:10.5px;color:#d9f921;margin-top:1px;text-shadow:0 1px 6px #000;white-space:nowrap}
+.pbs-slot .pbs-lab{color:rgba(255,255,255,.7);font-weight:500;font-size:11px;white-space:nowrap}
+.pbs-tray{flex:none;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(transparent,rgba(6,7,16,.92) 20%)}
+.pbs-tip{font-size:12px;color:#cfcde0;text-align:center;margin:0 16px 10px;min-height:16px}.pbs-tip b{color:#d9f921}
+.pbs-row{display:flex;gap:10px;padding:8px 16px 4px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pbs-row::-webkit-scrollbar{display:none}
+.pbs-card{flex:none;width:78px;border-radius:12px;overflow:hidden;background:#1a1c30;border:1.5px solid rgba(255,255,255,.12);position:relative;padding:0;color:#fff;font:inherit;scroll-snap-align:start;transition:transform .15s}
+.pbs-card i{display:block;height:100px;background:#23253a center 25%/cover no-repeat}
+.pbs-card b{display:block;font-size:12px;font-weight:600;text-align:center;padding:5px 2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbs-card.sel{border-color:#d9f921;transform:translateY(-6px);box-shadow:0 8px 22px rgba(217,249,33,.35)}
+.pbs-card.used{opacity:.4}
+.pbs-card.used::after{content:"배치됨";position:absolute;top:40px;left:0;right:0;text-align:center;font-size:11px;font-weight:700}
+.pbs-card.used.sel{opacity:1}.pbs-card.used.sel::after{content:"옮기는 중"}
+.pbs-acts{display:flex;justify-content:space-between;align-items:center;margin:10px 16px 0}
+.pbs-acts span{font-size:12px;color:#8f8ea3}
+.pbs-acts button{background:none;border:1px solid rgba(255,255,255,.3);color:#ddd;border-radius:10px;padding:7px 14px;font-size:12px}
+.pbs-row,.pbs-card{touch-action:pan-x}
+.pbs-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pbs-card.dragging{opacity:.25}
+.pbs-ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;border-color:#d9f921!important;box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 20px rgba(217,249,33,.4);opacity:.95}
+.pbs-slot.hover .pbs-ph{border:2px solid #fff;transform:scale(1.15);box-shadow:0 0 0 6px rgba(217,249,33,.3),0 0 28px rgba(217,249,33,.7)}
+.pbs-ph{transition:transform .15s}
+body.pbs-dragging .pbs-slot .pbs-ph{border-color:rgba(217,249,33,.8)}
+/* 실제 북두칠성 비율: 지도는 고정 비율, 이름표는 별 옆(위·아래·좌·우)으로 */
+.pbs-map{flex:none!important;aspect-ratio:354/400;width:min(calc(100% - 36px),calc((100dvh - 300px) * 354 / 400));min-height:0!important;margin:8px auto 0!important}
+.pbs-slot{width:56px!important;height:56px;transform:translate(-50%,-50%)}
+.pbs-ph{width:56px!important;height:56px!important}
+.pbs-slot em{position:absolute;font-style:normal;white-space:nowrap;line-height:1.25}
+.pbs-slot.pos-b em{top:100%;left:50%;transform:translateX(-50%);margin-top:4px;text-align:center}
+.pbs-slot.pos-t em{bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;text-align:center}
+.pbs-slot.pos-r em{left:100%;top:50%;transform:translateY(-50%);margin-left:8px;text-align:left}
+.pbs-slot.pos-l em{right:100%;top:50%;transform:translateY(-50%);margin-right:8px;text-align:right}
+.pbs-slot em b{margin-top:0!important}
+.pbs-tray{margin-top:auto}
+/* 북두칠성: 스크롤 없는 한 화면 (헤더 아래를 꽉 채우고 고정) */
+html:has(body[data-screen="pg-star"]),body[data-screen="pg-star"]{overflow:hidden!important;overscroll-behavior:none;height:100%!important}
+body[data-screen="pg-star"] .pbs{position:fixed;left:0;right:0;bottom:0;top:var(--pbs-top,60px);height:auto!important;max-width:520px;margin:0 auto}
+body[data-screen="pg-star"] .pbs-map{width:min(calc(100% - 36px),calc((100dvh - var(--pbs-top,60px) - 250px) * 354 / 400))!important;margin:4px auto 0!important}
+body[data-screen="pg-star"] .pbs-hd h1{font-size:clamp(30px,5dvh,40px)}
+@media (max-height:700px){body[data-screen="pg-star"] .pbs-card{width:66px}body[data-screen="pg-star"] .pbs-card i{height:80px}body[data-screen="pg-star"] .pbs-tray{padding-top:4px}body[data-screen="pg-star"] .pbs-tip{margin-bottom:4px}}
+/* 처음부터 다시 / 저장 버튼 + 저장 미리보기 */
+.pbs-acts{gap:10px}
+.pbs-acts .pbs-reset{background:none;border:1px solid rgba(255,255,255,.3);color:#ddd;border-radius:10px;padding:8px 14px;font-size:12.5px}
+.pbs-acts .pbs-save{flex:1;background:#d9f921;color:#111;border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:800;box-shadow:0 0 18px rgba(217,249,33,.4)}
+.pbs-count{font-size:12px;color:#8f8ea3}
+.pbs-out{position:fixed;inset:0;z-index:200;background:rgba(4,5,12,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.pbs-out-in{width:100%;max-width:380px;text-align:center;color:#eee;font-family:Pretendard,sans-serif}
+.pbs-out-in img{display:block;max-height:62dvh;max-width:100%;margin:0 auto;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.6);-webkit-touch-callout:default}
+.pbs-out-in p{font-size:13px;margin:14px 0 12px;color:#cfcde0}.pbs-out-in p b{color:#d9f921}
+.pbs-out-wait{font-size:15px!important}
+.pbs-out-btns{display:flex;flex-direction:column;gap:8px}
+.pbs-out-btns .pbs-out-share{display:block;background:#d9f921;color:#111;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800;text-decoration:none}
+.pbs-out-btns [data-star-close]{background:none;border:1px solid rgba(255,255,255,.3);color:#ddd;border-radius:12px;padding:12px;font-size:14px}
+.pbs-out-tabs{display:inline-flex;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;margin:0 auto 12px}
+.pbs-out-tabs button{border:0;background:none;color:#bbb;font-size:14px;font-weight:700;padding:8px 22px;border-radius:9px}
+.pbs-out-tabs button.on{background:#d9f921;color:#111}
+.pbs-out-in img{max-height:56dvh!important}

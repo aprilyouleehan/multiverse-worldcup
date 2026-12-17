@@ -441,6 +441,238 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
   }
 
 
+
+  /* ---------- 나의 북두칠성: 256명을 일곱 자리에 직접 배치 ---------- */
+  const STAR_SLOTS = ["헤어진 남자친구", "중학교 때 첫사랑", "오래된 남사친", "이상형, 내 최애", "가장 최근 썸 탔던 사람", "이번에 소개팅한 사람", "맨날 날 쫓아다니는 애"];
+  /* 북두칠성 좌표 (가로 390 × 세로 470 기준 %) : 손잡이 3개 → 국자 4개 */
+  /* 실제 북두칠성 별 위치(적경·적위)를 그대로 비율 맞춰 옮김: 알카이드→미자르→알리오스→메그레즈→두베→메라크→페크다 */
+  const STAR_PTS = [[12.7,10.0],[37.9,15.8],[46.9,30.5],[57.3,49.8],[87.3,82.2],[67.5,90.0],[48.6,65.5]];
+  const STAR_EN = ["Ex-Boyfriend", "Middle School Crush", "Longtime Guy Friend", "Dream Guy", "Latest Situationship", "Latest Blind Date", "The Guy Who Won't Give Up"];
+  const STAR_LAB = ["b", "r", "r", "r", "t", "l", "l"];
+  const STAR_LINES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]];
+  const star = { sel: null, slots: null, order: null };
+  const starLoad = () => {
+    if (!star.slots) {
+      try { star.slots = JSON.parse(localStorage.getItem("pb-star-v1") || "null")?.slots; } catch (e) {}
+      if (!Array.isArray(star.slots) || star.slots.length !== 7) star.slots = Array(7).fill(null);
+    }
+    if (!star.order) star.order = P.map((p, i) => i).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "ko"));
+  };
+  const starSave = () => { try { localStorage.setItem("pb-star-v1", JSON.stringify({ slots: star.slots, at: Date.now() })); } catch (e) {} };
+  function starPage() {
+    starLoad();
+    const used = new Set(star.slots.filter((x) => x != null));
+    const full = used.size === 7;
+    const lines = STAR_LINES.map(([a, b]) => `<line x1="${STAR_PTS[a][0]}" y1="${STAR_PTS[a][1]}" x2="${STAR_PTS[b][0]}" y2="${STAR_PTS[b][1]}"/>`).join("");
+    const slots = STAR_SLOTS.map((lab, k) => {
+      const id = star.slots[k], [x, y] = STAR_PTS[k];
+      const target = star.sel != null && id !== star.sel;
+      return id != null
+        ? `<button class="pbs-slot on pos-${STAR_LAB[k]}${target ? " tgt" : ""}" data-star-slot="${k}" style="left:${x}%;top:${y}%"><i class="pbs-ph" data-star-pid="${id}"></i><em><b>${nameOf(id)}</b><span>${lab}</span></em></button>`
+        : `<button class="pbs-slot pos-${STAR_LAB[k]}${target ? " tgt" : ""}" data-star-slot="${k}" style="left:${x}%;top:${y}%"><i class="pbs-ph">+</i><em><b class="pbs-lab">${lab}</b></em></button>`;
+    }).join("");
+    const tip = star.sel != null ? `<b>${nameOf(star.sel)}</b> · 넣을 자리를 눌러요` : full ? "완성! 다른 카드를 끌어다 놓으면 바꿔 끼워져요" : "카드를 <b>위로 끌어서</b> 원하는 자리에 놓아요";
+    const cards = star.order.map((id) => `<button class="pbs-card${used.has(id) ? " used" : ""}${star.sel === id ? " sel" : ""}" data-star-card="${id}"><i data-star-pid="${id}"></i><b>${nameOf(id)}</b></button>`).join("");
+    return `<section class="pbs"><div class="pbs-hd"><h1>나의 북두칠성</h1><p>기억 조작 주의 · 내 연애사 캐스팅하기</p></div><div class="pbs-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${slots}</div><div class="pbs-tray"><p class="pbs-tip">${tip}</p><div class="pbs-row">${cards}</div><div class="pbs-acts">${used.size ? `<button class="pbs-reset" data-star-reset>처음부터 다시</button>` : `<span></span>`}${full ? `<button class="pbs-save" data-star-save>완성! 저장하기 ↓</button>` : `<span class="pbs-count">${used.size} / 7</span>`}</div></div></section>`;
+  }
+
+  /* 자리에 넣기: 이미 다른 사람이 있으면 그 사람은 아래 카드 줄로 돌아간다 */
+  const starPlace = (id, k) => {
+    starLoad();
+    const from = star.slots.indexOf(id);
+    if (from >= 0) star.slots[from] = null;
+    star.slots[k] = id;
+    starSave();
+    sfx("pick");
+  };
+  /* 카드를 위로 끌어서 자리에 놓기 (옆으로 밀면 카드 줄 스크롤) */
+  let drag = null;
+  document.addEventListener("pointerdown", (e) => {
+    if (view !== "pg-star") return;
+    const c = e.target.closest(".pbs-card");
+    if (!c) return;
+    drag = { id: +c.dataset.starCard, x: e.clientX, y: e.clientY, el: c, on: false, pid: e.pointerId };
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) { drag = null; return; } /* 옆으로 넘기는 중 */
+      if (dy > -12 || Math.abs(dy) < Math.abs(dx)) return;
+      drag.on = true;
+      const g = drag.el.cloneNode(true);
+      g.className = "pbs-card pbs-ghost";
+      const r = drag.el.getBoundingClientRect();
+      drag.ox = e.clientX - r.left; drag.oy = e.clientY - r.top;
+      document.body.appendChild(g);
+      drag.g = g;
+      drag.el.classList.add("dragging");
+      document.body.classList.add("pbs-dragging");
+      sfx("tick");
+    }
+    e.preventDefault();
+    drag.g.style.transform = `translate(${e.clientX - drag.ox}px,${e.clientY - drag.oy}px) rotate(-4deg) scale(1.08)`;
+    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-star-slot]");
+    app.querySelectorAll(".pbs-slot.hover").forEach((x) => x !== hit && x.classList.remove("hover"));
+    if (hit) hit.classList.add("hover");
+  }, { passive: false });
+  const dragEnd = (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.on) return;
+    d.g.remove();
+    document.body.classList.remove("pbs-dragging");
+    d.el.classList.remove("dragging");
+    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-star-slot]");
+    star.dragJust = Date.now();
+    if (hit) { starPlace(d.id, +hit.dataset.starSlot); star.sel = null; }
+    render();
+  };
+  document.addEventListener("pointerup", dragEnd);
+  document.addEventListener("pointercancel", (e) => { if (drag?.on) dragEnd(e); else drag = null; });
+
+  /* 완성한 북두칠성을 휴대폰 배경화면(1170×2532) 이미지로 만들기 — 위쪽은 잠금화면 시계 자리로 비워 둠 */
+  const starImg = (src) => new Promise((res) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  /* mode "img": 소장·공유용(1080×1920, 위에 제목) / "wall": 배경화면용(1170×2532, 위쪽 시계 자리 비움) */
+  async function starDraw(mode) {
+    try { await Promise.all([document.fonts.load('400 96px "Nanum Brush Script"'), document.fonts.load("italic 900 64px Pretendard"), document.fonts.load("800 40px Pretendard"), document.fonts.load("500 30px Pretendard")]); } catch (e) {}
+    const wall = mode === "wall";
+    const W = wall ? 1170 : 1080, H = wall ? 2532 : 1920, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#0b0d1c"; g.fillRect(0, 0, W, H);
+    const bg = await starImg("./pb-star-bg.webp");
+    if (bg) { const sc = Math.max(W / bg.width, H / bg.height), bw = bg.width * sc, bh = bg.height * sc; g.drawImage(bg, (W - bw) / 2, (H - bh) / 2, bw, bh); }
+    const fade = g.createLinearGradient(0, 0, 0, H);
+    fade.addColorStop(0, "rgba(8,10,25,.2)"); fade.addColorStop(0.7, "rgba(8,10,25,0)"); fade.addColorStop(1, "rgba(8,10,25,.5)");
+    g.fillStyle = fade; g.fillRect(0, 0, W, H);
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    const shadow = (c, b) => { g.shadowColor = c; g.shadowBlur = b; };
+    if (!wall) {
+      shadow("rgba(0,0,0,.6)", 16);
+      g.fillStyle = "#fff"; g.font = '400 112px "Nanum Brush Script", cursive'; g.fillText("나의 북두칠성", W / 2, 205);
+      g.fillStyle = "rgba(235,233,245,.85)"; g.font = '400 34px Pretendard, "Apple SD Gothic Neo", sans-serif'; g.fillText("기억 조작 주의 · 내 연애사 캐스팅하기", W / 2, 300);
+    }
+    shadow("transparent", 0);
+    const MW = wall ? 1000 : 1000, MH = MW * 400 / 354, MX = (W - MW) / 2;
+    const Rr = wall ? 80 : 78, span = 0.8 * MH + 2 * (Rr + 6);
+    /* 이미지: 제목 아래(300)와 하단 문구 위(H-170) 사이 정가운데에 별자리를 둔다 */
+    const MY = wall ? 1030 : 300 + (H - 170 - 300 - span) / 2 - 0.1 * MH + Rr + 6 - 55;
+    const P2 = STAR_PTS.map(([x, y]) => [MX + (x / 100) * MW, MY + (y / 100) * MH]);
+    g.strokeStyle = "rgba(217,249,33,.6)"; g.lineWidth = 3; g.setLineDash([9, 12]);
+    STAR_LINES.forEach(([a, b]) => { g.beginPath(); g.moveTo(...P2[a]); g.lineTo(...P2[b]); g.stroke(); });
+    g.setLineDash([]);
+    const R = Rr;
+    const pics = await Promise.all(star.slots.map(async (id) => { if (id == null) return null; const v = await Promise.resolve(window.getSharedPhoto?.(id)).catch(() => null); return v?.url ? starImg(v.url) : null; }));
+    star.slots.forEach((id, k) => {
+      const [x, y] = P2[k];
+      g.save(); shadow("rgba(217,249,33,.55)", 40);
+      g.beginPath(); g.arc(x, y, R + 6, 0, Math.PI * 2); g.fillStyle = "#d9f921"; g.fill(); g.restore();
+      g.save(); g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.clip();
+      g.fillStyle = "#1a1c30"; g.fillRect(x - R, y - R, R * 2, R * 2);
+      const im = pics[k];
+      if (im) { const sc = Math.max((R * 2) / im.width, (R * 2) / im.height), iw = im.width * sc, ih = im.height * sc; g.drawImage(im, x - iw / 2, y - R - (ih - R * 2) * 0.25, iw, ih); }
+      g.restore();
+      if (wall) {
+        /* 배경화면: 이름 없이 영어 한 줄만 (사진 옆 가운데 높이에 맞춰) */
+        const en = STAR_EN[k], pos = STAR_LAB[k];
+        let tx = x, ty = y + 11, al = "center";
+        if (pos === "b") ty = y + R + 46;
+        if (pos === "t") ty = y - R - 26;
+        if (pos === "r") { tx = x + R + 26; al = "left"; }
+        if (pos === "l") { tx = x - R - 26; al = "right"; }
+        g.textAlign = al; shadow("rgba(0,0,0,.85)", 12);
+        try { g.letterSpacing = "1.5px"; } catch (e) {}
+        g.fillStyle = "#d9f921"; g.font = 'italic 700 29px Pretendard, "Pretendard Variable", sans-serif'; g.fillText(en, tx, ty);
+        try { g.letterSpacing = "0px"; } catch (e) {}
+        shadow("transparent", 0);
+        return;
+      }
+      const nm = id != null ? nameOf(id) : "", lab = STAR_SLOTS[k], pos = STAR_LAB[k];
+      let tx = x, ty = y, al = "center";
+      if (pos === "b") ty = y + R + 52;
+      if (pos === "t") ty = y - R - 62;
+      if (pos === "r") { tx = x + R + 22; ty = y - 6; al = "left"; }
+      if (pos === "l") { tx = x - R - 22; ty = y - 6; al = "right"; }
+      g.textAlign = al; shadow("rgba(0,0,0,.85)", 12);
+      g.fillStyle = "#fff"; g.font = '800 40px Pretendard, "Apple SD Gothic Neo", sans-serif'; g.fillText(nm, tx, ty);
+      g.fillStyle = "#d9f921"; g.font = '500 30px Pretendard, "Apple SD Gothic Neo", sans-serif'; g.fillText(lab, tx, ty + 42);
+      shadow("transparent", 0);
+    });
+    g.textAlign = "center";
+    if (wall) {
+      /* 배경화면: 문구 없이 맨 아래 가운데(손전등·카메라 버튼 사이)에 작게 */
+      g.fillStyle = "rgba(255,255,255,.4)"; g.font = "600 24px Pretendard, sans-serif"; g.fillText("PLANDER'S BREAK TIME", W / 2, 2410);
+    } else {
+      const fy = H - 120;
+      shadow("rgba(217,249,33,.4)", 20);
+      g.fillStyle = "#d9f921"; g.font = 'italic 900 44px Pretendard, "Pretendard Variable", sans-serif'; g.fillText("DELULU IS THE SOLULU", W / 2, fy);
+      shadow("transparent", 0);
+      g.fillStyle = "rgba(255,255,255,.45)"; g.font = "600 22px Pretendard, sans-serif"; g.fillText("PLANDER'S BREAK TIME", W / 2, fy + 44);
+    }
+    let url = "", blob = null;
+    try { url = cv.toDataURL("image/png"); blob = await new Promise((r) => cv.toBlob(r, "image/png")); } catch (e) {}
+    const file = blob ? new File([blob], wall ? "나의북두칠성_배경화면.png" : "나의북두칠성.png", { type: "image/png" }) : null;
+    return { url, file };
+  }
+  async function starWallpaper(mode = "img") {
+    starLoad();
+    let box = document.querySelector(".pbs-out");
+    if (!box) { box = document.createElement("div"); box.className = "pbs-out"; document.body.appendChild(box); }
+    const tabs = `<div class="pbs-out-tabs"><button data-star-mode="img" class="${mode === "img" ? "on" : ""}">이미지</button><button data-star-mode="wall" class="${mode === "wall" ? "on" : ""}">배경화면</button></div>`;
+    box.innerHTML = `<div class="pbs-out-in">${tabs}<p class="pbs-out-wait">만드는 중…</p></div>`;
+    const { url, file } = await starDraw(mode);
+    if (!box.isConnected) return;
+    const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    const note = mode === "wall" ? "위쪽은 잠금화면 시계 자리로 비워 뒀어요" : "친구한테 보내거나 소장하기 좋은 크기예요";
+    box.innerHTML = url
+      ? `<div class="pbs-out-in">${tabs}<img src="${url}" alt="나의 북두칠성"><p>${note}<br>${canShare ? "아래 버튼 → <b>이미지 저장</b>을 누르면 사진첩에 저장돼요" : "이미지를 <b>길게 눌러</b> 사진첩에 저장하세요"}</p><div class="pbs-out-btns">${canShare ? `<button class="pbs-out-share">사진첩에 저장하기</button>` : `<a class="pbs-out-share" href="${url}" download="${file?.name || "나의북두칠성.png"}">이미지 다운로드</a>`}<button data-star-close>닫기</button></div></div>`
+      : `<div class="pbs-out-in">${tabs}<p>이미지를 만들지 못했어요. 화면을 캡처해 주세요.</p><div class="pbs-out-btns"><button data-star-close>닫기</button></div></div>`;
+    box.querySelector("button.pbs-out-share")?.addEventListener("click", () => { navigator.share({ files: [file], title: "나의 북두칠성" }).catch(() => {}); });
+    box.querySelectorAll("[data-star-mode]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.starMode !== mode) { sfx("tick"); starWallpaper(b.dataset.starMode); } }));
+  }
+  let starIO = null;
+  function starAfter() {
+    const hd = document.querySelector("header");
+    document.documentElement.style.setProperty("--pbs-top", Math.round(hd ? hd.getBoundingClientRect().bottom : 60) + "px");
+    window.scrollTo(0, 0);
+    const row = app.querySelector(".pbs-row");
+    if (row && star.scroll != null) row.scrollLeft = star.scroll;
+    if (row) row.addEventListener("scroll", () => { star.scroll = row.scrollLeft; }, { passive: true });
+    const load = (el) => {
+      const id = +el.dataset.starPid;
+      if (el.dataset.loaded) return;
+      el.dataset.loaded = "1";
+      Promise.resolve(window.getSharedPhoto?.(id)).then((v) => { if (v?.url) { el.style.backgroundImage = `url("${v.url}")`; el.classList.add("ok"); } else delete el.dataset.loaded; });
+    };
+    app.querySelectorAll(".pbs-map [data-star-pid]").forEach(load);
+    starIO?.disconnect();
+    starIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target); starIO.unobserve(e.target); } }), { root: row, rootMargin: "0px 400px" });
+    app.querySelectorAll(".pbs-row [data-star-pid]").forEach((el) => starIO.observe(el));
+  }
+  document.addEventListener("click", (e) => {
+    if (view !== "pg-star") return;
+    const c = e.target.closest("[data-star-card]"), sl = e.target.closest("[data-star-slot]"), rs = e.target.closest("[data-star-reset]");
+    if (e.target.closest("[data-star-save]")) { sfx("win"); starWallpaper(); return; }
+    if (e.target.closest("[data-star-close]")) { document.querySelector(".pbs-out")?.remove(); return; }
+    if (!c && !sl && !rs) return;
+    if (star.dragJust && Date.now() - star.dragJust < 400) return;
+    starLoad();
+    if (c) { const id = +c.dataset.starCard; star.sel = star.sel === id ? null : id; sfx("tick"); }
+    if (sl) {
+      const k = +sl.dataset.starSlot;
+      if (star.sel != null) {
+        starPlace(star.sel, k);
+        star.sel = null;
+      } else if (star.slots[k] != null) { star.slots[k] = null; sfx("tick"); }
+      starSave();
+    }
+    if (rs) {
+      pbAsk("배치한 일곱 명을 모두 비우고 처음부터 다시 할까요?", () => { star.slots = Array(7).fill(null); star.sel = null; starSave(); sfx("tick"); render(); }, "처음부터 다시");
+      return;
+    }
+    render();
+  });
   /* ---------- 캐릭터 밸런스: 같은 배우가 연기한 두 캐릭터 중 하나 고르기 ---------- */
   /* 캐릭터 밸런스 질문: 술자리 논쟁용 (그린플래그·레드플래그 반반) */
   const ROLE_Q = [
@@ -661,6 +893,7 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     if (pbTh === "dating" || pbTh === "marriage") document.body.dataset.pbTheme = pbTh;
     else if (view === "home") document.body.dataset.pbTheme = "home";
     else if (view === "pg-rank" || view === "pg-daily" || view === "pg-role") document.body.dataset.pbTheme = "company";
+    else if (view === "pg-star") document.body.dataset.pbTheme = "star";
     else if (String(view).startsWith("pg-")) document.body.dataset.pbTheme = "common";
     else delete document.body.dataset.pbTheme;
     if (view === "clear" && game) {
@@ -684,8 +917,9 @@ ${S.all ? `<p class="pbg-count">총 <b>${rows.length}</b>명</p>` : rows.length 
     if (String(view).startsWith("pg-")) {
       ++renderToken;
       document.body.dataset.screen = view;
-      app.innerHTML = view === "pg-rank" ? rankPage() : view === "pg-daily" ? dailyPage() : view === "pg-role" ? rolePage() : multiPage();
+      app.innerHTML = view === "pg-rank" ? rankPage() : view === "pg-daily" ? dailyPage() : view === "pg-role" ? rolePage() : view === "pg-star" ? starPage() : multiPage();
       hydrate();
+      if (view === "pg-star") starAfter();
       return;
     }
     prevRender();
